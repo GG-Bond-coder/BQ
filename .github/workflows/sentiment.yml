@@ -1,6 +1,8 @@
 name: sentiment-daily
 
 on:
+  push:
+    branches: [main]
   schedule:
     # 12:20 and 21:20 Asia/Shanghai (UTC+8). GitHub may delay scheduled runs.
     - cron: '20 4 * * *'
@@ -95,6 +97,8 @@ jobs:
           path: local/sentiment
           key: sentiment-${{ github.run_id }}
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
