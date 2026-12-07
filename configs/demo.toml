@@ -1,0 +1,57 @@
+mode = "replay"
+market = "CN_EQUITY"
+base_currency = "CNY"
+dataset = "demo"
+bar_interval = "1d"
+initial_cash = "10000"
+signal = "after_data_available"
+execution = "next_session_open_proxy"
+ruleset = "cn_equity_fixture_v1"
+fee_schedule = "fixture_v1"
+seed = 0
+
+[broker]
+adapter = "local_paper"
+allow_live = false
+account = "SIM_DEMO"
+
+[data]
+source = "local_csv"
+catalog = "local/catalog"
+corporate_actions = "tests/fixtures/corporate_actions.json"
+license = "synthetic_fixture"
+
+[calendar]
+version = "fixture_5_sessions_v1"
+sessions = ["2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08", "2026-01-09"]
+
+[rules]
+lot_size = 100
+tick_size = "0.01"
+settlement_days = 1
+participation_rate = "0.1"
+
+[fees]
+fixed = "1"
+commission_rate = "0"
+minimum = "0"
+stamp_tax_rate = "0"
+charge_unit = "order"
+
+[strategy]
+instrument = "XSHG.600000"
+invest_fraction = "0.8"
+rebalance_days = 1
+
+[instruments."XSHG.600000"]
+product = "stock"
+lot_size = 100
+tick_size = "0.01"
+settlement_days = 1
+
+[instruments."XSHG.510030"]
+product = "etf"
+lot_size = 100
+tick_size = "0.001"
+settlement_days = 1
+

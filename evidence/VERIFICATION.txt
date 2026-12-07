@@ -1,0 +1,67 @@
+{
+  "changed_branch": "cli.main: bootstrap exit=2 -> argparse doctor/data/backtest/replay/reconcile dispatch; --version=0.1.0",
+  "paths": {
+    "MODIFIED_FILE": "D:\\量化开发\\personal-quant\\src\\personal_quant\\cli.py",
+    "DIFF_FILE": "D:\\量化开发\\personal-quant\\evidence\\DIFF_FILE.patch",
+    "VERIFICATION": "D:\\量化开发\\personal-quant\\evidence\\VERIFICATION.txt",
+    "ROLLBACK": "D:\\量化开发\\personal-quant\\evidence\\ROLLBACK.sh"
+  },
+  "baseline_sha256": "f8a9aec7898114d1b2fcf64474de63369832d4f3cb4f77dc91ce1dc1c76d6cda",
+  "modified_sha256": "79bf3d7fa932f7ceb1a064559e525ab28e8c85fbbb2f3c1d4bbddacfa3d009e2",
+  "baseline_note": "No code existed initially; baseline is the preserved bootstrap created in this task, not a prior user implementation.",
+  "original_taskbook_sha256": "6186e8ab1f73d1926e49648800c850362f0418624e2785e2113458598952aba8",
+  "records": {
+    "BASELINE": {
+      "command": "D:\\量化开发\\personal-quant\\.venv\\Scripts\\python.exe D:\\量化开发\\personal-quant\\evidence\\cli.baseline.py --version",
+      "input": "command-line arguments; no stdin",
+      "stdout": "BOOTSTRAP_NOT_IMPLEMENTED\n",
+      "stderr": "",
+      "exit_status": 2
+    },
+    "MODIFIED": {
+      "command": "D:\\量化开发\\personal-quant\\.venv\\Scripts\\python.exe -m personal_quant --version",
+      "input": "command-line arguments; no stdin",
+      "stdout": "personal-quant 0.1.0\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    "TESTS": {
+      "command": "D:\\量化开发\\personal-quant\\.venv\\Scripts\\python.exe -m pytest -q",
+      "input": "command-line arguments; no stdin",
+      "stdout": "........................................................................ [ 97%]\n..                                                                       [100%]\n74 passed in 7.52s\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    "SMOKE": {
+      "command": "D:\\量化开发\\personal-quant\\.venv\\Scripts\\python.exe scripts/smoke.py",
+      "input": "command-line arguments; no stdin",
+      "stdout": "OFFLINE_SMOKE_PASS rows=10 final_equity=10198.00 reproducible=true reconcile=true\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    "DEPENDENCIES": {
+      "command": "D:\\量化开发\\personal-quant\\.venv\\Scripts\\python.exe -m pip check",
+      "input": "command-line arguments; no stdin",
+      "stdout": "No broken requirements found.\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    "ROLLBACK": {
+      "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" evidence/ROLLBACK.sh evidence/rollback-copy/cli.py",
+      "input": "command-line arguments; no stdin",
+      "stdout": "ROLLBACK_RESTORED\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    "RESTORED": {
+      "command": "D:\\量化开发\\personal-quant\\.venv\\Scripts\\python.exe D:\\量化开发\\personal-quant\\evidence\\rollback-copy\\cli.py --version",
+      "input": "command-line arguments; no stdin",
+      "stdout": "BOOTSTRAP_NOT_IMPLEMENTED\n",
+      "stderr": "",
+      "exit_status": 2
+    }
+  },
+  "restored_behavior": "rollback copy prints BOOTSTRAP_NOT_IMPLEMENTED and exits 2; MODIFIED_FILE remains implemented",
+  "html_visual_review": "not completed: file:// preview rejected by browser URL policy; artifact structure and values checked by tests",
+  "pending_acceptance": "docs/milestones.md lists remaining P0-P6 items; this delivery is an offline-first increment"
+}

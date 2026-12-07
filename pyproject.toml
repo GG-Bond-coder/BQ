@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "personal-quant"
+version = "0.1.0"
+description = "Deterministic local daily equity research and paper execution"
+requires-python = ">=3.11"
+dependencies = ["duckdb>=1.2,<3", "pyarrow>=19,<27"]
+
+[project.optional-dependencies]
+data = ["baostock==0.9.4"]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+personal-quant = "personal_quant.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+

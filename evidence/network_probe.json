@@ -1,0 +1,29 @@
+{
+  "python": "D:\\量化开发\\personal-quant\\.venv\\Scripts\\python.exe",
+  "version": "3.13.8",
+  "bits": 64,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "vnpy": null,
+    "vnpy_sqlite": null,
+    "vnpy_ctastrategy": null,
+    "vnpy_ctabacktester": null,
+    "vnpy_portfoliostrategy": null,
+    "vnpy_datamanager": null,
+    "vnpy_datarecorder": null,
+    "vnpy_paperaccount": null,
+    "vnpy_riskmanager": null,
+    "vnpy_xt": null,
+    "baostock": "0.9.4",
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "pytest": "9.2.0"
+  },
+  "network": {
+    "exit_status": 0,
+    "stdout": "login success!\nlogout success!\n{\"row_count\": 1419, \"sample\": [{\"instrument_id\": \"XSHG.510030\", \"trade_date\": \"2026-02-05\", \"bar_start_utc\": \"2026-02-05T01:30:00+00:00\", \"bar_end_utc\": \"2026-02-05T07:00:00+00:00\", \"available_at\": \"2026-02-06T02:00:00+00:00\", \"fetched_at\": \"2026-12-07T02:23:51.112589+00:00\", \"source\": \"baostock\", \"revision\": \"0\", \"interval\": \"1d\", \"upper_limit\": \"\", \"lower_limit\": \"\", \"tradestatus\": \"1\", \"availability_basis\": \"inferred_next_calendar_day_10_00_Asia_Shanghai\", \"volume_unit\": \"fund_share\", \"amount_unit\": \"CNY\", \"open\": \"1.0830\", \"high\": \"1.0910\", \"low\": \"1.0770\", \"close\": \"1.0870\", \"volume\": \"4610000\", \"amount\": \"4990416.0000\", \"preclose\": \"1.0820\", \"isST\": \"1\"}], \"metadata\": {\"source\": \"baostock\", \"endpoint\": \"query_daily_history_k_ETF\", \"parameters\": {\"date\": \"2026-02-05\"}, \"raw_fields\": [\"date\", \"code\", \"open\", \"high\", \"low\", \"close\", \"preclose\", \"volume\", \"amount\", \"adjustflag\", \"turn\", \"tradestatus\", \"pctChg\", \"peTTM\", \"pbMRQ\", \"psTTM\", \"pcfNcfTTM\", \"isST\"], \"attempts\": 1, \"previous_errors\": [], \"fetched_at\": \"2026-12-07T02:23:51.112589+00:00\", \"row_count\": 1419, \"empty\": false, \"authorization\": \"provider_terms_require_local_review\", \"coverage_verified\": false, \"volume_unit\": \"fund_share\", \"amount_unit\": \"CNY\", \"product\": \"etf\", \"availability_inferred\": true, \"price_limits_verified\": false, \"corporate_actions_verified\": false}}\n",
+    "stderr": ""
+  },
+  "live_gateway": "not_loaded",
+  "disk_free_gib": 346.13
+}

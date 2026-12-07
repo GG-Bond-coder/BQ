@@ -1,0 +1,34 @@
+# 舆情抓取与分析配置。默认不联网，命令行必须显式传入 --allow-network。
+[universe]
+# 使用项目证券代码；东财股吧板块代码取点号后的六位数字。
+instruments = ["XSHG.600000", "XSHG.510030"]
+
+[names]
+"XSHG.600000" = "浦发银行"
+"XSHG.510030" = "价值ETF"
+
+[sources.eastmoney_guba]
+enabled = true
+base_url = "https://guba.eastmoney.com"
+# 每个板块最多抓取多少页列表；列表页是公开页面，不访问需要验证码的详情页。
+pages = 2
+delay_seconds = 1.5
+timeout_seconds = 20
+# 只在列表中保留目标交易日附近的帖子，避免把旧帖反复计入。
+lookback_days = 1
+
+[analysis]
+# 低于该帖子数时置信度标为“低”。
+min_posts = 5
+# 达到该帖子数时置信度标为“高”。
+confidence_posts = 30
+# 广告/荐股/拉群等噪音直接剔除，不参与情绪聚合。
+spam_keywords = [
+  "加微信", "加群", "进群", "荐股", "老师带", "免费领取", "QQ群", "公众号",
+  "直播间", "配资", "开户", "牛股推荐", "内部消息", "稳赚",
+]
+
+[cloud]
+# 云端 Pages/静态站点根地址，例如 https://<user>.github.io/<repo>/sentiment
+# 留空表示只使用本机抓取结果。
+base_url = ""

@@ -1,0 +1,215 @@
+from datetime import date
+import json
+from pathlib import Path
+
+import pytest
+
+from personal_quant.sentiment.analysis import analyze_posts
+from personal_quant.sentiment.lexicon import analyze_text
+from personal_quant.sentiment.report import render_report
+from personal_quant.sentiment.service import (
+    run_analyze, run_daily, run_fetch, run_import, run_status, run_sync,
+)
+from personal_quant.sentiment.sources import SourceError, parse_list_html
+from personal_quant.sentiment import store
+
+
+GUBA_HTML = """
+<html><body><table>
+<tr class="listitem">
+  <td><div class="read">1,234</div></td>
+  <td><div class="reply">12</div></td>
+  <td><div class="title"><a data-postid="p1" data-posttype="0" href="/news,600000,111.html">公司利好，业绩超预期</a></div></td>
+  <td><div class="author"><a href="//i.eastmoney.com/1">张三</a></div></td>
+  <td><div class="update">12-07 09:30</div></td>
+</tr>
+<tr class="listitem">
+  <td><div class="read">88</div></td>
+  <td><div class="reply">3</div></td>
+  <td><div class="title"><a data-postid="p2" data-posttype="1" href="/news,601166,222.html">上海银行资讯</a></div></td>
+  <td><div class="author"><a href="//i.eastmoney.com/2">李四</a></div></td>
+  <td><div class="update">12-07 10:00</div></td>
+</tr>
+<tr class="listitem">
+  <td><div class="read">66</div></td>
+  <td><div class="reply">1</div></td>
+  <td><div class="title"><a data-postid="p3" data-posttype="20" href="//caifuhao.eastmoney.com/news/333">浦发今天怎么走</a></div></td>
+  <td><div class="author"><a href="//i.eastmoney.com/3">王五</a></div></td>
+  <td><div class="update">12-07 11:00</div></td>
+</tr>
+</table></body></html>
+"""
+
+
+def _post(instrument, title, score_source="", reads=10, comments=1, author="用户", trade_date="2026-12-07", content=""):
+    return {
+        "source": "eastmoney_guba", "post_id": title[:12] + instrument,
+        "instrument_id": instrument, "board": instrument.split(".")[-1],
+        "title": title, "content": content, "author": author,
+        "author_url": "", "published_at": f"{trade_date}T10:00+08:00",
+        "trade_date": trade_date, "reads": reads, "comments": comments,
+        "url": "https://guba.eastmoney.com/news,600000,1.html", "post_type": "0",
+        "fetched_at": f"{trade_date}T12:00+08:00", "content_hash": title + instrument,
+    }
+
+
+def _config(tmp_path: Path, instruments=("XSHG.600000", "XSHG.510030")):
+    config_dir = tmp_path / "configs"
+    config_dir.mkdir()
+    config_path = config_dir / "sentiment.toml"
+    quoted = ", ".join(f'"{item}"' for item in instruments)
+    config_path.write_text(
+        "[universe]\n"
+        f"instruments = [{quoted}]\n"
+        "[names]\n"
+        '"XSHG.600000" = "浦发银行"\n'
+        '"XSHG.510030" = "价值ETF"\n'
+        "[analysis]\n"
+        "min_posts = 2\n"
+        "confidence_posts = 5\n"
+        "spam_keywords = [\"加微信\", \"荐股\"]\n",
+        encoding="utf-8",
+    )
+    return config_path
+
+
+def test_lexicon_positive_negative_and_negation():
+    assert analyze_text("公司利好，业绩超预期，明天涨停")["score"] > .5
+    assert analyze_text("垃圾，天天跌停，割肉了")["score"] < -.5
+    assert analyze_text("不是利好，别被骗了")["score"] < 0
+    assert analyze_text("不涨反跌，风险很大")["score"] < 0
+    assert analyze_text("加微信进群荐股，稳赚")["spam"] is True
+
+
+def test_parse_eastmoney_list_filters_cross_board():
+    posts = parse_list_html(GUBA_HTML, "XSHG.600000", "600000",
+                            "https://guba.eastmoney.com", date(2026, 12, 7))
+    assert len(posts) == 2
+    assert posts[0]["title"] == "公司利好，业绩超预期"
+    assert posts[0]["reads"] == 1234
+    assert posts[0]["comments"] == 12
+    assert posts[0]["author"] == "张三"
+    assert posts[0]["published_at"].startswith("2026-12-07T09:30")
+    assert posts[1]["url"].startswith("https://caifuhao.eastmoney.com/")
+
+
+def test_aggregate_spam_duplicates_and_overall():
+    posts = [
+        _post("XSHG.600000", "公司利好，涨停", reads=100, comments=10, author="甲"),
+        _post("XSHG.600000", "公司利好，涨停", reads=100, comments=10, author="乙"),
+        _post("XSHG.600000", "垃圾，天天跌停", reads=80, comments=8, author="丙"),
+        _post("XSHG.600000", "加微信进群荐股", reads=999, comments=99, author="广告"),
+        _post("XSHG.600000", "业绩预增，主升浪", reads=20, comments=1, author="丁"),
+    ]
+    daily = analyze_posts(posts, "2026-12-07", {
+        "universe": {"instruments": ["XSHG.600000", "XSHG.510030"]},
+        "names": {"XSHG.600000": "浦发银行"},
+        "analysis": {"min_posts": 2, "confidence_posts": 10, "spam_keywords": ["加微信", "荐股"]},
+    })
+    symbol = daily["symbols"]["XSHG.600000"]
+    assert symbol["mentions"] == 3
+    assert symbol["spam_filtered"] == 1
+    assert symbol["bullish"] == 2
+    assert symbol["bearish"] == 1
+    assert symbol["score"] > 0
+    assert symbol["top_posts"]
+    assert daily["symbols"]["XSHG.510030"]["status"] == "no_data"
+    assert daily["overall"]["mentions"] == 3
+    assert daily["spam_filtered"] == 1
+
+
+def test_store_analyze_report_and_import(tmp_path):
+    config_path = _config(tmp_path)
+    posts = [
+        _post("XSHG.600000", "利好，涨停", reads=100, comments=3, author="甲"),
+        _post("XSHG.600000", "利空，跌停", reads=60, comments=2, author="乙"),
+        _post("XSHG.600000", "看多，主升浪", reads=30, comments=1, author="丙"),
+    ]
+    path, count = store.write_posts(tmp_path, "2026-12-07", posts)
+    assert path.exists() and count == 3
+    assert len(store.load_posts(tmp_path, "2026-12-07")) == 3
+    daily = run_analyze(config_path, "2026-12-07")
+    assert daily["status"] == "ready"
+    assert (tmp_path / "local/sentiment/latest.json").exists()
+    assert (tmp_path / "local/sentiment/reports/2026-12-07.html").exists()
+    latest = store.read_latest(tmp_path)
+    assert latest["symbols"]["XSHG.600000"]["mentions"] == 3
+    assert latest["symbols"]["XSHG.600000"]["history"][-1]["date"] == "2026-12-07"
+    html = (tmp_path / "local/sentiment/reports/2026-12-07.html").read_text(encoding="utf-8")
+    assert "BILLIONAIRE QUANT" in html
+    assert "浦发银行" in html
+    assert run_status(config_path)["date"] == "2026-12-07"
+
+    csv_path = tmp_path / "manual.csv"
+    csv_path.write_text(
+        "instrument_id,published_at,title,author,reads,comments,source\n"
+        "XSHG.600000,2026-12-08 09:30,手工导入利好,小王,12,2,雪球\n",
+        encoding="utf-8-sig",
+    )
+    imported = run_import(config_path, csv_path, "2026-12-08")
+    assert imported["imported_posts"] == 1
+    assert store.load_posts(tmp_path, "2026-12-08")[0]["source"] == "雪球"
+
+
+def test_offline_daily_uses_stored_posts_and_network_is_explicit(tmp_path):
+    config_path = _config(tmp_path)
+    store.write_posts(tmp_path, "2026-12-07", [
+        _post("XSHG.600000", "利好，涨停", reads=50, comments=2),
+    ])
+    daily = run_daily(config_path, "2026-12-07", allow_network=False)
+    assert daily["status"] == "ready"
+    with pytest.raises(SourceError, match="NETWORK_NOT_ENABLED"):
+        run_fetch(config_path, "2026-12-07", allow_network=False)
+
+
+def test_sync_downloads_latest_and_report(tmp_path, monkeypatch):
+    config_path = _config(tmp_path)
+    config_path.write_text(
+        config_path.read_text(encoding="utf-8")
+        + '\n[cloud]\nbase_url = "https://cloud.test/sentiment"\n',
+        encoding="utf-8",
+    )
+    latest = {
+        "date": "2026-12-09",
+        "symbols": {"XSHG.600000": {"score": .2}},
+        "report": "local/sentiment/reports/2026-12-09.html",
+    }
+
+    def fake_download(url, timeout=25):
+        if url.endswith("/latest.json"):
+            return json.dumps(latest).encode("utf-8")
+        if url.endswith("/reports/2026-12-09.html"):
+            return b"<html>cloud report</html>"
+        raise AssertionError(url)
+
+    monkeypatch.setattr("personal_quant.sentiment.service._download", fake_download)
+    result = run_sync(config_path, "", allow_network=True)
+    assert result["date"] == "2026-12-09"
+    assert (tmp_path / "local/sentiment/reports/2026-12-09.html").read_text(encoding="utf-8") == "<html>cloud report</html>"
+    assert store.read_latest(tmp_path)["date"] == "2026-12-09"
+
+    older = dict(latest, date="2026-12-08")
+    monkeypatch.setattr(
+        "personal_quant.sentiment.service._download",
+        lambda url, timeout=25: json.dumps(older).encode("utf-8") if url.endswith("latest.json") else b"<html/>",
+    )
+    with pytest.raises(ValueError, match="CLOUD_DATA_OLDER"):
+        run_sync(config_path, "", allow_network=True)
+
+
+def test_report_renders_empty_state():
+    daily = {
+        "date": "2026-12-07", "generated_at": "2026-12-07T18:30:00+08:00",
+        "status": "empty", "sources": [], "warnings": ["XSHG.600000: 当日暂无可分析帖子"],
+        "overall": {"score": 0, "label": "中性", "mentions": 0, "bullish": 0, "bearish": 0, "heat": 0},
+        "symbols": {"XSHG.600000": {
+            "instrument_id": "XSHG.600000", "board": "600000", "name": "浦发银行",
+            "score": 0, "label": "中性", "mentions": 0, "unique_authors": 0,
+            "reads": 0, "comments": 0, "heat": 0, "confidence": "低",
+            "spam_filtered": 0, "top_posts": [], "history": [],
+        }},
+    }
+    html = render_report(daily)
+    assert "BILLIONAIRE QUANT" in html
+    assert "当日没有可分析帖子" in html
+    assert "仅作研究参考" in html

@@ -1,0 +1,5 @@
+# 云服务器 crontab 示例。安装前把 /opt/personal-quant 替换成实际路径。
+# 服务器时区必须是 Asia/Shanghai；若使用 UTC，请改为 20 4 * * * 和 20 13 * * *。
+CRON_TZ=Asia/Shanghai
+20 12 * * * cd /opt/personal-quant && .venv/bin/python -m personal_quant sentiment daily --config configs/sentiment.toml --allow-network >> /var/log/personal-quant-sentiment.log 2>&1
+20 21 * * * cd /opt/personal-quant && .venv/bin/python -m personal_quant sentiment daily --config configs/sentiment.toml --allow-network >> /var/log/personal-quant-sentiment.log 2>&1

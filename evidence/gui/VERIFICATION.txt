@@ -1,0 +1,107 @@
+{
+  "changed_branch": "BILLIONAIRE QUANT gui.main: bootstrap exit2 -> Binance-style dark Qt terminal, 8 actions, 6 detail tables, top navigation, market header with last price/session range, watchlist, equity/K-line charts with right price axis and last-price tags, asynchronous isolated backend; daily public-forum sentiment indicator with lexicon scoring, HTML report, GUI badge/detail tab and cloud workflow; numeric sorting and explicit snapshot chart switching",
+  "paths": {
+    "MODIFIED_FILE": "D:\\量化开发\\personal-quant\\src\\personal_quant\\gui.py",
+    "DIFF_FILE": "D:\\量化开发\\personal-quant\\evidence\\gui\\DIFF_FILE.patch",
+    "VERIFICATION": "D:\\量化开发\\personal-quant\\evidence\\gui\\VERIFICATION.txt",
+    "ROLLBACK": "D:\\量化开发\\personal-quant\\evidence\\gui\\ROLLBACK.sh"
+  },
+  "baseline_sha256": "fecc87eeafc309edd7a95805a47b40cd7894b9cb18c1ebd277a7c117415d35f7",
+  "modified_sha256": "997539a5e4165e7b32988e43fde7c936eaf215761f724cbc6f5bc69f089b781f",
+  "pre_theme_sha256": "47625cd8ecc847a08502d9641706b4bbe8ae611eb3f5ee7b89516fb14e595b4c",
+  "records": {
+    "BASELINE": {
+      "command": "D:/veighna_studio/python.exe evidence/gui/gui.baseline.py --self-check",
+      "input": "arguments only; no stdin",
+      "stdout": "GUI_NOT_IMPLEMENTED\n",
+      "stderr": "",
+      "exit_status": 2
+    },
+    "MODIFIED": {
+      "command": "D:/veighna_studio/python.exe -m personal_quant.gui --self-check",
+      "input": "arguments only; no stdin",
+      "stdout": "GUI_READY controls=8 tables=6\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    "GUI_TESTS": {
+      "command": "D:/veighna_studio/python.exe scripts/test_gui.py",
+      "input": "arguments only; no stdin",
+      "stdout": "GUI_TESTS_PASS checks=12 demo_equity=10198.00 config_unchanged=true errors_recovered=true\nD:\\量化开发\\personal-quant\\local\\gui\\component-test-results.json\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    "REGRESSION": {
+      "command": "D:\\量化开发\\personal-quant\\.venv\\Scripts\\python.exe -m pytest -q",
+      "input": "arguments only; no stdin",
+      "stdout": "........................................................................ [ 75%]\n.......................                                                  [100%]\n95 passed in 18.98s\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    "SENTIMENT_STATUS": {
+      "command": "D:\\量化开发\\personal-quant\\.venv\\Scripts\\python.exe -m personal_quant sentiment status --config configs/sentiment.toml",
+      "input": "arguments only; no stdin",
+      "stdout": "{\n  \"status\": \"ready\",\n  \"date\": \"2026-12-07\",\n  \"generated_at\": \"2026-12-07T22:39:59+08:00\",\n  \"report\": \"local/sentiment/reports/2026-12-07.html\",\n  \"overall\": {\n    \"score\": -0.2099,\n    \"label\": \"偏空\",\n    \"mentions\": 25,\n    \"reads\": 1320,\n    \"comments\": 18,\n    \"heat\": 59,\n    \"bullish\": 1,\n    \"bearish\": 9,\n    \"neutral\": 15,\n    \"bullish_ratio\": 0.04,\n    \"bearish_ratio\": 0.36,\n    \"delta_score\": 0.0587,\n    \"delta_mentions\": 17\n  },\n  \"symbols\": [\n    \"XSHG.600000\",\n    \"XSHG.510030\"\n  ],\n  \"post_count\": 25\n}\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    "LAUNCH_CHECK": {
+      "command": "D:/veighna_studio/python.exe scripts/launch_gui.py --check --no-dialog",
+      "input": "arguments only; no stdin",
+      "stdout": "{\n  \"ok\": true,\n  \"root\": \"D:\\\\量化开发\\\\personal-quant\",\n  \"gui_python\": \"D:\\\\veighna_studio\\\\python.exe\",\n  \"python_bits\": 64,\n  \"qt_version\": \"6.8.2.1\",\n  \"research_python\": \"D:\\\\量化开发\\\\personal-quant\\\\.venv\\\\Scripts\\\\python.exe\",\n  \"gui_module\": \"D:\\\\量化开发\\\\personal-quant\\\\src\\\\personal_quant\\\\gui.py\",\n  \"errors\": []\n}\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    "CMD_LAUNCH_CHECK": {
+      "command": "cmd.exe /d /c 启动量化平台.cmd --check --no-dialog",
+      "input": "arguments only; no stdin",
+      "stdout": "{\n  \"ok\": true,\n  \"root\": \"D:\\\\量化开发\\\\personal-quant\",\n  \"gui_python\": \"D:\\\\veighna_studio\\\\python.exe\",\n  \"python_bits\": 64,\n  \"qt_version\": \"6.8.2.1\",\n  \"research_python\": \"D:\\\\量化开发\\\\personal-quant\\\\.venv\\\\Scripts\\\\python.exe\",\n  \"gui_module\": \"D:\\\\量化开发\\\\personal-quant\\\\src\\\\personal_quant\\\\gui.py\",\n  \"errors\": []\n}\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    "VBS_LAUNCH_CHECK": {
+      "command": "cscript.exe //nologo 启动量化平台.vbs --check --no-dialog",
+      "input": "arguments only; no stdin",
+      "stdout": "",
+      "stderr": "",
+      "exit_status": 0
+    },
+    "EXECUTABLE": {
+      "command": "\"C:/Program Files/Git/bin/bash.exe\" -c \"chmod +x evidence/gui/ROLLBACK.sh && test -x evidence/gui/ROLLBACK.sh\"",
+      "input": "arguments only; no stdin",
+      "stdout": "",
+      "stderr": "",
+      "exit_status": 0
+    },
+    "ROLLBACK": {
+      "command": "\"C:/Program Files/Git/bin/bash.exe\" evidence/gui/ROLLBACK.sh evidence/gui/rollback-copy/gui.py",
+      "input": "arguments only; no stdin",
+      "stdout": "GUI_ROLLBACK_RESTORED\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    "RESTORED": {
+      "command": "D:/veighna_studio/python.exe evidence/gui/rollback-copy/gui.py --self-check",
+      "input": "arguments only; no stdin",
+      "stdout": "GUI_NOT_IMPLEMENTED\n",
+      "stderr": "",
+      "exit_status": 2
+    }
+  },
+  "restored_behavior": "Separate copy prints GUI_NOT_IMPLEMENTED, exit2. Main GUI remains implemented; original CLI remains usable.",
+  "baseline_note": "GUI did not exist before this task. Preserved bootstrap is test-only, not prior user code.",
+  "visual_review": {
+    "method": "owned Qt component rendered offscreen, Chinese fonts explicitly registered, BILLIONAIRE QUANT dark terminal palette",
+    "sizes": [
+      "1450x900",
+      "1050x720"
+    ],
+    "previews": [
+      "workbench.png",
+      "workbench-small.png",
+      "workbench-market.png",
+      "workbench-sentiment.png"
+    ],
+    "desktop_click_test": "Pending visible desktop confirmation; component actions tested with actual QProcess."
+  }
+}

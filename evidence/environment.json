@@ -1,0 +1,64 @@
+{
+  "python": "D:\\量化开发\\personal-quant\\.venv\\Scripts\\python.exe",
+  "version": "3.13.8",
+  "bits": 64,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "vnpy": null,
+    "vnpy_sqlite": null,
+    "vnpy_ctastrategy": null,
+    "vnpy_ctabacktester": null,
+    "vnpy_portfoliostrategy": null,
+    "vnpy_datamanager": null,
+    "vnpy_datarecorder": null,
+    "vnpy_paperaccount": null,
+    "vnpy_riskmanager": null,
+    "vnpy_xt": null,
+    "baostock": "0.9.4",
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "pytest": "9.2.0"
+  },
+  "network": "not_requested",
+  "live_gateway": "not_loaded",
+  "disk_free_gib": 346.13,
+  "veighna": {
+    "exit_status": 0,
+    "result": {
+      "python": "D:\\veighna_studio\\python.exe",
+      "packages": {
+        "vnpy": "4.4.0",
+        "vnpy_sqlite": "1.1.3",
+        "vnpy_ctastrategy": "1.4.1",
+        "vnpy_ctabacktester": "1.3.0",
+        "vnpy_portfoliostrategy": "1.3.0",
+        "vnpy_datamanager": "1.2.0",
+        "vnpy_datarecorder": "1.1.1",
+        "vnpy_paperaccount": "1.0.6",
+        "vnpy_riskmanager": "2.0.0",
+        "vnpy_xt": "1.4.6",
+        "baostock": "0.9.4",
+        "duckdb": null,
+        "pyarrow": null,
+        "pytest": null
+      },
+      "imports": {
+        "vnpy": "ok",
+        "vnpy.trader.object": "ok",
+        "vnpy_sqlite": "ok",
+        "vnpy_ctastrategy": "ok",
+        "vnpy_ctabacktester": "ok",
+        "vnpy_portfoliostrategy": "ok",
+        "vnpy_datamanager": "ok",
+        "vnpy_datarecorder": "ok",
+        "vnpy_paperaccount": "ok",
+        "vnpy_riskmanager": "ok",
+        "vnpy_xt": "ok"
+      }
+    },
+    "stderr": "D:\\veighna_studio\\Lib\\site-packages\\requests\\__init__.py:113: RequestsDependencyWarning: urllib3 (2.6.3) or chardet (7.4.3)/charset_normalizer (3.4.7) doesn't match a supported version!\n  warnings.warn(\n",
+    "diagnostics": [
+      ""
+    ]
+  }
+}

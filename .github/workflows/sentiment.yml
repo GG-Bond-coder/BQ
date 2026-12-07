@@ -1,0 +1,102 @@
+name: sentiment-daily
+
+on:
+  schedule:
+    # 12:20 and 21:20 Asia/Shanghai (UTC+8). GitHub may delay scheduled runs.
+    - cron: '20 4 * * *'
+    - cron: '20 13 * * *'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '交易日 YYYY-MM-DD；留空使用上海当天'
+        required: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: sentiment-pages
+  cancel-in-progress: false
+
+jobs:
+  fetch-analyze-publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      TZ: Asia/Shanghai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Install project
+        run: pip install -e .
+      - name: Restore sentiment archive
+        uses: actions/cache/restore@v4
+        with:
+          path: local/sentiment
+          key: sentiment-${{ github.run_id }}
+          restore-keys: sentiment-
+      - name: Resolve date
+        id: date
+        run: |
+          if [ -n "${{ inputs.date }}" ]; then
+            echo "value=${{ inputs.date }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=$(TZ=Asia/Shanghai date +%F)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Fetch, analyze and write report
+        run: |
+          set -euo pipefail
+          python -m personal_quant sentiment daily \
+            --config configs/sentiment.toml \
+            --date "${{ steps.date.outputs.value }}" \
+            --allow-network | tee sentiment-output.json
+      - name: Require usable data before publishing
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import sys
+          value = json.load(open('sentiment-output.json', encoding='utf-8'))
+          if value.get('status') != 'ready' or not value.get('post_count'):
+              print('NO_USABLE_SENTIMENT', value.get('warnings'))
+              sys.exit(1)
+          PY
+      - name: Prepare static site
+        run: |
+          set -euo pipefail
+          mkdir -p public/sentiment/reports
+          cp local/sentiment/latest.json public/sentiment/latest.json
+          cp local/sentiment/reports/latest.html public/sentiment/index.html
+          cp local/sentiment/reports/*.html public/sentiment/reports/
+          cp sentiment-output.json public/sentiment/run.json
+          cat > public/index.html <<'EOF'
+          <!doctype html><meta charset="utf-8">
+          <meta http-equiv="refresh" content="0; url=./sentiment/">
+          <title>BILLIONAIRE QUANT</title>
+          EOF
+      - name: Keep data artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentiment-data
+          path: |
+            local/sentiment/**
+            sentiment-output.json
+          retention-days: 30
+      - name: Save sentiment archive
+        uses: actions/cache/save@v4
+        with:
+          path: local/sentiment
+          key: sentiment-${{ github.run_id }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deployment
+        uses: actions/deploy-pages@v4
