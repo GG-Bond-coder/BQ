@@ -20,7 +20,8 @@ from personal_quant.config import load_config, resolve_path
 
 ROOT = Path(__file__).resolve().parents[2]
 TABLES = ("orders", "fills", "positions", "equity", "signals", "events")
-ACTIONS = ("status", "demo", "run", "import", "validate", "load_run", "fetch", "sentiment_sync")
+ACTIONS = ("status", "demo", "run", "import", "validate", "load_run", "fetch", "sentiment_sync",
+           "paper_status", "paper_submit", "paper_cancel", "paper_advance")
 
 
 def _json(path):
@@ -153,7 +154,7 @@ def _run(request):
     action_path = config["data"].get("corporate_actions")
     actions = _json(resolve_path(root, action_path)) if action_path else []
     result = run_backtest(bars, config, strategy, actions)
-    run = write_run(result, config, manifest, root, strategy, actions)
+    run = write_run(result, config, manifest, root, strategy, actions, bars=bars)
     return {"run": run, "tables": {name: result.get(name, []) for name in TABLES},
             "bars": bars, "quality": manifest.get("quality", {}),
             "provenance": _provenance(manifest), "config": config}
@@ -207,6 +208,21 @@ def dispatch(action, request):
         from personal_quant.sentiment.service import run_sync
         return run_sync(root / "configs" / "sentiment.toml", str(request.get("base_url") or ""),
                         allow_network=True, force=bool(request.get("force")))
+    if action.startswith("paper_"):
+        from personal_quant.execution import paper
+        snapshot = str(request.get("snapshot") or config.get("dataset", "demo"))
+        session = str(request.get("session") or "default")
+        if action == "paper_status":
+            return paper.paper_status(config_path, snapshot, session)
+        if action == "paper_advance":
+            return paper.paper_advance(config_path, snapshot, session)
+        if action == "paper_submit":
+            return paper.paper_submit(
+                config_path, str(request["side"]), str(request["instrument"]),
+                int(request["quantity"]), str(request["limit_price"]), snapshot, session,
+            )
+        if action == "paper_cancel":
+            return paper.paper_cancel(config_path, str(request["order_id"]), snapshot, session)
     if action in {"demo", "import", "validate"}:
         from personal_quant.data.store import import_csv, validate_catalog, create_snapshot
         if action == "validate":

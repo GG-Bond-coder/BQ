@@ -45,6 +45,22 @@ def test_demo_real_rows_and_status(project):
     assert len(status["bars"]) == 10
 
 
+def test_paper_actions_use_demo_snapshot(project):
+    dispatch("demo", project)
+    request = {**project, "snapshot": "demo", "session": "gui"}
+    status = dispatch("paper_status", request)
+    assert status["status"] == "ready" and status["next_date"] == "2026-01-06"
+    order = dispatch("paper_submit", {**request, "side": "BUY",
+                                      "instrument": "XSHG.600000",
+                                      "quantity": 100, "limit_price": "11"})
+    assert order["quantity"] == 100
+    advanced = dispatch("paper_advance", request)
+    assert advanced["date"] == "2026-01-06"
+    assert [event["type"] for event in advanced["events"]] == ["FILL"]
+    assert advanced["positions"][0]["quantity"] == 100
+    assert advanced["positions"][0]["sellable"] == 0
+
+
 def test_run_overrides_never_mutate_config(project):
     dispatch("demo", project)
     file = Path(project["root"]) / "configs/demo.toml"

@@ -97,6 +97,9 @@ def main():
         demo = dict(window.current_run)
         assert demo["summary"]["final_equity"] == "10198.00"
         assert "10,198.00" in window.summary.text()
+        assert "夏普" in window.summary.text()
+        assert "区间收益" in window.analysis_view.toPlainText()
+        assert "不构成投资建议" in window.analysis_view.toPlainText()
         assert window.table_map["fills"].rowCount() == 2
         assert window.table_map["equity"].rowCount() == 5
         assert len(window.equity_chart.rows) == 5
@@ -110,6 +113,8 @@ def main():
         assert window.brand_label.text() == "BILLIONAIRE QUANT"
         assert window.sentiment_badge.text().startswith("舆情")
         assert window.details.indexOf(window.sentiment_table.parentWidget()) >= 0
+        assert window.details.indexOf(window.analysis_view.parentWidget()) >= 0
+        assert window.details.indexOf(window.paper_table.parentWidget()) >= 0
         assert set(window.nav_buttons) == {"market", "backtest", "data", "runs"}
         assert window.mode_badge.text() == "REPLAY · 离线"
         assert window.config_path.text() == "configs/demo.toml"
@@ -123,6 +128,14 @@ def main():
         window.nav_buttons["backtest"].click()
         assert window.chart_tabs.currentIndex() == 0
         checks.append("binance_shell_brand_nav_watchlist_market_header")
+
+        window.details.setCurrentIndex(window.paper_tab_index)
+        wait_idle(app, window, exceptions)
+        assert not messages, messages
+        assert "权益" in window.paper_summary.text(), window.paper_summary.text()
+        assert window.paper_symbol.count() == 2
+        assert window.paper_data.get("status") == "ready"
+        checks.append("paper_tab_loads_local_ledger_and_ticket")
 
         window.cash.setValue(20000)
         window.fraction.setValue(50)

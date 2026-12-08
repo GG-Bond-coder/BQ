@@ -10,7 +10,9 @@ from personal_quant.sentiment.report import render_report
 from personal_quant.sentiment.service import (
     run_analyze, run_daily, run_fetch, run_import, run_status, run_sync,
 )
-from personal_quant.sentiment.sources import SourceError, parse_list_html
+from personal_quant.sentiment.sources import (
+    SourceError, fetch_all, parse_list_html, parse_sina_list_html, parse_taoguba_list_html,
+)
 from personal_quant.sentiment import store
 
 
@@ -73,6 +75,94 @@ def _config(tmp_path: Path, instruments=("XSHG.600000", "XSHG.510030")):
     return config_path
 
 
+SINA_HTML = """
+<html><body><table>
+<tr class="tit_tr"><th>点击</th><th>回复</th><th>标题</th><th>作者</th><th>发表时间</th></tr>
+<tr><td><span class="red">1.2万</span></td><td><span>12</span></td>
+<td><a href="/?s=thread&tid=949566&bid=977" class="linkblack f14">利好，主升浪</a></td>
+<td><div class="author"><a href="/u/6195761309">张三</a></div></td><td>今天 09:30</td></tr>
+<tr class="tr2"><td><span>88</span></td><td><span>3</span></td>
+<td><a href="/?s=thread&tid=949563&bid=977" class="linkblack f14">利空，跌停</a></td>
+<td><div class="author"><a href="/u/3031084391">李四</a></div></td><td>12月07日 10:05</td></tr>
+</table></body></html>
+"""
+
+TAOGUBA_HTML = """
+<html><body><div id="stockContent">
+<div id="forumRow_8967765" class="stockNews 8349656">
+  <div class="user-name left vertical"><a href="https://www.tgb.cn/blog/10495565">zjj50000</a></div>
+  <div class="related-sources">2026-12-07 16:54  发布主帖</div>
+  <div class="related-subject"><a href="https://www.tgb.cn/a/2wvl1K1nffE#T浦发银行">收盘复盘总结</a></div>
+  <div class="related-body"><span>银行板块走强，<font color='#4793F1'>浦发银行</font>放量上涨。</span></div>
+</div>
+<div id="forumRow_8967766" class="stockNews">
+  <div class="user-name left vertical"><a href="https://www.tgb.cn/blog/1">甲</a></div>
+  <div class="related-sources">2026-12-06 09:10  跟帖回复</div>
+  <div class="related-subject"><a href="https://www.tgb.cn/a/x">缩量调整</a></div>
+  <div class="related-body"><span>继续观察，不追高。</span></div>
+</div>
+</div></body></html>
+"""
+
+
+def test_parse_sina_and_taoguba_list():
+    sina = parse_sina_list_html(SINA_HTML, "XSHG.600000", "600000",
+                                "https://guba.sina.com.cn", date(2026, 12, 8))
+    assert len(sina) == 2
+    assert sina[0]["title"] == "利好，主升浪"
+    assert sina[0]["reads"] == 12000 and sina[0]["comments"] == 12
+    assert sina[0]["trade_date"] == "2026-12-08"
+    assert sina[1]["trade_date"] == "2026-12-07"
+    assert sina[0]["url"].endswith("tid=949566&bid=977")
+    taoguba = parse_taoguba_list_html(TAOGUBA_HTML, "XSHG.600000", "600000",
+                                      "https://www.tgb.cn", date(2026, 12, 7))
+    assert len(taoguba) == 2
+    assert taoguba[0]["title"] == "收盘复盘总结"
+    assert "放量上涨" in taoguba[0]["content"]
+    assert taoguba[0]["author"] == "zjj50000"
+    assert taoguba[0]["published_at"].startswith("2026-12-07T16:54")
+    assert taoguba[1]["trade_date"] == "2026-12-06"
+
+
+def test_fetch_all_collects_sources_and_isolates_failures(tmp_path, monkeypatch):
+    config = {
+        "universe": {"instruments": ["XSHG.600000"]},
+        "sources": {
+            "eastmoney_guba": {"enabled": True, "pages": 1, "delay_seconds": 0,
+                               "lookback_days": 1},
+            "sina_guba": {"enabled": True, "pages": 1, "delay_seconds": 0},
+            "taoguba": {"enabled": True, "pages": 1, "delay_seconds": 0},
+        },
+    }
+
+    def fake(url, timeout, user_agent, referer=""):
+        if "eastmoney" in url:
+            return GUBA_HTML
+        if "sina" in url:
+            return SINA_HTML
+        if "tgb" in url:
+            return TAOGUBA_HTML
+        raise SourceError("unexpected host")
+
+    monkeypatch.setattr("personal_quant.sentiment.sources._http_get", fake)
+    result = fetch_all(config, tmp_path, date(2026, 12, 8), allow_network=True)
+    assert result["source_status"] == {"eastmoney_guba": "ok", "sina_guba": "ok", "taoguba": "ok"}
+    assert {post["source"] for post in result["posts"]} == {"eastmoney_guba", "sina_guba", "taoguba"}
+    assert result["fetched_pages"] == 3 and result["errors"] == []
+
+    def partially_broken(url, timeout, user_agent, referer=""):
+        if "sina" in url:
+            raise SourceError("sina timeout")
+        return fake(url, timeout, user_agent, referer)
+
+    monkeypatch.setattr("personal_quant.sentiment.sources._http_get", partially_broken)
+    result = fetch_all(config, tmp_path, date(2026, 12, 8), allow_network=True)
+    assert result["source_status"]["sina_guba"] == "failed"
+    assert result["source_status"]["eastmoney_guba"] == "ok"
+    assert any("sina timeout" in error for error in result["errors"])
+    assert result["posts"]
+
+
 def test_lexicon_positive_negative_and_negation():
     assert analyze_text("公司利好，业绩超预期，明天涨停")["score"] > .5
     assert analyze_text("垃圾，天天跌停，割肉了")["score"] < -.5
@@ -88,6 +178,10 @@ def test_parse_eastmoney_list_filters_cross_board():
     assert posts[0]["title"] == "公司利好，业绩超预期"
     assert posts[0]["reads"] == 1234
     assert posts[0]["comments"] == 12
+    strict = parse_list_html(GUBA_HTML, "XSHG.600000", "600000",
+                             "https://guba.eastmoney.com", date(2026, 12, 7),
+                             names=("浦发银行", "600000"))
+    assert [post["title"] for post in strict] == ["公司利好，业绩超预期"]
     assert posts[0]["author"] == "张三"
     assert posts[0]["published_at"].startswith("2026-12-07T09:30")
     assert posts[1]["url"].startswith("https://caifuhao.eastmoney.com/")

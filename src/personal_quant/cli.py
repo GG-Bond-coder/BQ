@@ -65,6 +65,26 @@ def parser():
     q.add_argument("--config", default="configs/sentiment.toml")
     q.add_argument("--date", default=date.today().isoformat())
     q.add_argument("--file", required=True)
+    paper = groups.add_parser("paper", help="本地模拟盘：下单、撤单、推进交易日")
+    paper_actions = paper.add_subparsers(dest="action", required=True)
+    for command in ("status", "advance"):
+        q = paper_actions.add_parser(command)
+        q.add_argument("--config", default="configs/demo.toml")
+        q.add_argument("--snapshot", default="demo")
+        q.add_argument("--session", default="default")
+    q = paper_actions.add_parser("submit")
+    q.add_argument("--config", default="configs/demo.toml")
+    q.add_argument("--snapshot", default="demo")
+    q.add_argument("--session", default="default")
+    q.add_argument("--side", choices=["BUY", "SELL"], required=True)
+    q.add_argument("--instrument", required=True)
+    q.add_argument("--quantity", type=int, required=True)
+    q.add_argument("--limit-price", required=True)
+    q = paper_actions.add_parser("cancel")
+    q.add_argument("--config", default="configs/demo.toml")
+    q.add_argument("--snapshot", default="demo")
+    q.add_argument("--session", default="default")
+    q.add_argument("--order-id", required=True)
     return p
 
 
@@ -84,6 +104,19 @@ def dispatch(args):
         if args.action == "sync":
             return service.run_sync(args.config, args.base_url or "", allow_network=args.allow_network, force=args.force)
         raise ValueError("Unknown sentiment action")
+    if args.command == "paper":
+        from personal_quant.execution import paper
+        if args.action == "status":
+            return paper.paper_status(args.config, args.snapshot, args.session)
+        if args.action == "advance":
+            return paper.paper_advance(args.config, args.snapshot, args.session)
+        if args.action == "submit":
+            return paper.paper_submit(args.config, args.side, args.instrument,
+                                      args.quantity, args.limit_price,
+                                      args.snapshot, args.session)
+        if args.action == "cancel":
+            return paper.paper_cancel(args.config, args.order_id, args.snapshot, args.session)
+        raise ValueError("Unknown paper action")
     if args.command == "doctor":
         from personal_quant.doctor import doctor
         result = doctor(Path.cwd(), args.veighna_python)
@@ -162,7 +195,7 @@ def dispatch(args):
                 scenario = run_backtest(scenario_bars,cfg,args.strategy,actions)
                 stress[name] = scenario["summary"]
             result["assumptions"].append("压力情景：费用翻倍、无可成交容量、数据可用时点延后 24 小时。")
-        return write_run(result,config,manifest,root,args.strategy,actions,stress)
+        return write_run(result,config,manifest,root,args.strategy,actions,stress,bars=bars)
     if args.command == "reconcile":
         from personal_quant.execution.reconcile import compare_snapshots
         expected = Path(args.expected) if args.expected else root / "local" / "sessions" / args.session / "expected.json"

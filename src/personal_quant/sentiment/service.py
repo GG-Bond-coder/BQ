@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 from personal_quant.sentiment.analysis import analyze_posts
 from personal_quant.sentiment.report import write_report
 from personal_quant.sentiment.sources import (
-    CST, DEFAULT_USER_AGENT, SourceError, fetch_eastmoney, load_import_file,
+    CST, DEFAULT_USER_AGENT, SourceError, fetch_all, load_import_file,
 )
 from personal_quant.sentiment import store
 
@@ -44,7 +44,7 @@ def _group_and_store(root: Path, posts: list[dict]) -> dict:
 def run_fetch(config_path: Path | str, target_date: str, allow_network: bool = False) -> dict:
     config, root = load_sentiment_config(config_path)
     parsed_date = date.fromisoformat(target_date)
-    result = fetch_eastmoney(config, root, parsed_date, allow_network=allow_network)
+    result = fetch_all(config, root, parsed_date, allow_network=allow_network)
     counts = _group_and_store(root, result["posts"])
     return {
         "status": "ok" if result["posts"] else "empty",
@@ -52,6 +52,7 @@ def run_fetch(config_path: Path | str, target_date: str, allow_network: bool = F
         "fetched_posts": len(result["posts"]),
         "stored_by_date": counts,
         "fetched_pages": result["fetched_pages"],
+        "sources": result.get("source_status", {}),
         "errors": result["errors"],
         "raw_files": result["raw_files"],
     }

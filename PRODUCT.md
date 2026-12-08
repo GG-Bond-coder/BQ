@@ -8,7 +8,9 @@
 - 原始价成交、次日开盘代理、T+1、停牌、限制价（有显式字段时）、费用、现金分红、容量和报表。
 - 固定快照、PIT 可见时点、运行清单和确定性重跑。
 - 本地 SQLite 模拟 Broker 的幂等、撤单竞态、UNKNOWN、单写者、备份和对账契约。
-- 东方财富股吧公开列表的每日舆情指标、HTML 日报和云端两次定时工作流；舆情只作参考，不进入回测撮合。
+- 东方财富、新浪股吧和淘股吧公开列表的每日舆情指标、HTML 日报和云端两次定时工作流；舆情只作参考，不进入回测撮合。
+- 聚宽风格的收益、风险、基准比较与交易质量指标，以及每次运行的自动分析。
+- 快照驱动的本地模拟盘：下单、撤单、T+1 可卖、次日开盘撮合、逐日估值和持久化账本。
 
 ## 明确不在当前范围
 
@@ -22,5 +24,6 @@
 - 桌面：双击 `启动量化平台.vbs`，操作见 [GUI 使用说明](docs/GUI使用说明.md)。
 - 命令行：`python -m personal_quant ...`，见 [README](README.md)。
 - 舆情：见 [股民舆情指标](docs/sentiment.md)。
+- 模拟盘：桌面底部 **模拟盘** 页，或 `python -m personal_quant paper --help`。
 - 当前完成度与未完成项：见 [milestones](docs/milestones.md) 和 [acceptance](docs/acceptance.md)。
 - 环境、数据、规则、实盘准入和运维分别见 [environment](docs/environment.md)、[data-sources](docs/data-sources.md)、[market-rules](docs/market-rules.md)、[live-gateway](docs/live-gateway.md)、[operations](docs/operations.md)。

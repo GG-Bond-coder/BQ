@@ -1,5 +1,5 @@
 {
-  "changed_branch": "BILLIONAIRE QUANT gui.main: bootstrap exit2 -> Binance-style dark Qt terminal, 8 actions, 6 detail tables, top navigation, market header with last price/session range, watchlist, equity/K-line charts with right price axis and last-price tags, asynchronous isolated backend; daily public-forum sentiment indicator with lexicon scoring, HTML report, GUI badge/detail tab and cloud workflow; numeric sorting and explicit snapshot chart switching",
+  "changed_branch": "BILLIONAIRE QUANT gui.main: bootstrap exit2 -> Binance-style dark Qt terminal, 8 actions, 6 detail tables, top navigation, market header with last price/session range, watchlist, equity/K-line charts with right price axis and last-price tags, asynchronous isolated backend; multi-forum public sentiment (Eastmoney/Sina/Taoguba) with lexicon scoring, concurrency-safe store, HTML report, GUI badge/detail tab and cloud workflow; JoinQuant-style return/risk/benchmark metrics with automatic analysis tab; snapshot-driven paper trading ledger with order ticket, T+1 settlement and next-session matching; numeric sorting and explicit snapshot chart switching",
   "paths": {
     "MODIFIED_FILE": "D:\\量化开发\\personal-quant\\src\\personal_quant\\gui.py",
     "DIFF_FILE": "D:\\量化开发\\personal-quant\\evidence\\gui\\DIFF_FILE.patch",
@@ -7,7 +7,7 @@
     "ROLLBACK": "D:\\量化开发\\personal-quant\\evidence\\gui\\ROLLBACK.sh"
   },
   "baseline_sha256": "fecc87eeafc309edd7a95805a47b40cd7894b9cb18c1ebd277a7c117415d35f7",
-  "modified_sha256": "997539a5e4165e7b32988e43fde7c936eaf215761f724cbc6f5bc69f089b781f",
+  "modified_sha256": "7431469fba6734609b1f08f0e3e09f75dd09df6dcb5adf1fe3ad54a753df212f",
   "pre_theme_sha256": "47625cd8ecc847a08502d9641706b4bbe8ae611eb3f5ee7b89516fb14e595b4c",
   "records": {
     "BASELINE": {
@@ -27,21 +27,28 @@
     "GUI_TESTS": {
       "command": "D:/veighna_studio/python.exe scripts/test_gui.py",
       "input": "arguments only; no stdin",
-      "stdout": "GUI_TESTS_PASS checks=12 demo_equity=10198.00 config_unchanged=true errors_recovered=true\nD:\\量化开发\\personal-quant\\local\\gui\\component-test-results.json\n",
+      "stdout": "GUI_TESTS_PASS checks=13 demo_equity=10198.00 config_unchanged=true errors_recovered=true\nD:\\量化开发\\personal-quant\\local\\gui\\component-test-results.json\n",
       "stderr": "",
       "exit_status": 0
     },
     "REGRESSION": {
       "command": "D:\\量化开发\\personal-quant\\.venv\\Scripts\\python.exe -m pytest -q",
       "input": "arguments only; no stdin",
-      "stdout": "........................................................................ [ 75%]\n.......................                                                  [100%]\n95 passed in 18.98s\n",
+      "stdout": "........................................................................ [ 65%]\n......................................                                   [100%]\n110 passed in 14.67s\n",
       "stderr": "",
       "exit_status": 0
     },
     "SENTIMENT_STATUS": {
       "command": "D:\\量化开发\\personal-quant\\.venv\\Scripts\\python.exe -m personal_quant sentiment status --config configs/sentiment.toml",
       "input": "arguments only; no stdin",
-      "stdout": "{\n  \"status\": \"ready\",\n  \"date\": \"2026-12-07\",\n  \"generated_at\": \"2026-12-07T22:39:59+08:00\",\n  \"report\": \"local/sentiment/reports/2026-12-07.html\",\n  \"overall\": {\n    \"score\": -0.2099,\n    \"label\": \"偏空\",\n    \"mentions\": 25,\n    \"reads\": 1320,\n    \"comments\": 18,\n    \"heat\": 59,\n    \"bullish\": 1,\n    \"bearish\": 9,\n    \"neutral\": 15,\n    \"bullish_ratio\": 0.04,\n    \"bearish_ratio\": 0.36,\n    \"delta_score\": 0.0587,\n    \"delta_mentions\": 17\n  },\n  \"symbols\": [\n    \"XSHG.600000\",\n    \"XSHG.510030\"\n  ],\n  \"post_count\": 25\n}\n",
+      "stdout": "{\n  \"status\": \"ready\",\n  \"date\": \"2026-12-08\",\n  \"generated_at\": \"2026-12-08T22:54:53+08:00\",\n  \"report\": \"local/sentiment/reports/2026-12-08.html\",\n  \"overall\": {\n    \"score\": -0.2301,\n    \"label\": \"偏空\",\n    \"mentions\": 39,\n    \"reads\": 8707,\n    \"comments\": 111,\n    \"heat\": 75,\n    \"bullish\": 1,\n    \"bearish\": 16,\n    \"neutral\": 22,\n    \"bullish_ratio\": 0.0256,\n    \"bearish_ratio\": 0.4103,\n    \"delta_score\": -0.0331,\n    \"delta_mentions\": 13\n  },\n  \"symbols\": [\n    \"XSHG.600000\",\n    \"XSHG.510030\"\n  ],\n  \"post_count\": 39\n}\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    "PAPER_STATUS": {
+      "command": "D:\\量化开发\\personal-quant\\.venv\\Scripts\\python.exe -m personal_quant paper status --config configs/demo.toml --snapshot demo",
+      "input": "arguments only; no stdin",
+      "stdout": "{\n  \"status\": \"ready\",\n  \"session\": \"default\",\n  \"snapshot\": \"b044d077d87c5d6fad09edd507e4b46f27ecea0da4a7d1c3ea4cce70fe161611\",\n  \"date\": \"2026-01-05\",\n  \"next_date\": \"2026-01-06\",\n  \"cash\": \"10000.00\",\n  \"cash_frozen\": \"0.00\",\n  \"cash_available\": \"10000.00\",\n  \"fees\": \"0.00\",\n  \"market_value\": \"0\",\n  \"equity\": \"10000.00\",\n  \"total_return\": 0.0,\n  \"positions\": [],\n  \"orders\": [],\n  \"fills\": [],\n  \"history\": [\n    {\n      \"date\": \"2026-01-05\",\n      \"equity\": \"10000\",\n      \"cash\": \"10000\"\n    }\n  ],\n  \"stopped\": false,\n  \"recovery_required\": false\n}\n",
       "stderr": "",
       "exit_status": 0
     },
@@ -100,7 +107,9 @@
       "workbench.png",
       "workbench-small.png",
       "workbench-market.png",
-      "workbench-sentiment.png"
+      "workbench-sentiment.png",
+      "workbench-analysis.png",
+      "workbench-paper.png"
     ],
     "desktop_click_test": "Pending visible desktop confirmation; component actions tested with actual QProcess."
   }

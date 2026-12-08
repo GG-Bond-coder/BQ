@@ -4,11 +4,18 @@ from __future__ import annotations
 from datetime import datetime
 import html
 from pathlib import Path
+import uuid
+
+from personal_quant.sentiment.store import atomic_replace
 
 from personal_quant.sentiment.sources import CST
 
 SOURCE_LABELS = {
     "eastmoney_guba": "东方财富股吧",
+    "sina_guba": "新浪股吧",
+    "taoguba": "淘股吧",
+    "xueqiu": "雪球",
+    "10jqka": "同花顺",
     "manual_import": "手工导入",
 }
 
@@ -148,7 +155,7 @@ h1{{font-size:30px;margin:8px 0 6px}}h2{{font-size:20px;margin:30px 0 12px}}h3{{
 <main>
 <header><div class="brand">BILLIONAIRE QUANT</div><h1>股民舆情日报</h1>
 <p class="muted">{_esc(daily.get('date'))} · 生成 {_esc(generated)} · 来源：{_esc(sources)}</p>
-<p class="muted">公开列表页标题 · 互动量加权 · 本地金融词典。仅作研究参考，不构成投资建议。</p></header>
+<p class="muted">东方财富 / 新浪 / 淘股吧公开列表 · 互动量加权 · 本地金融词典。仅作研究参考，不构成投资建议。</p></header>
 <section class="grid">{_overall_cards(daily)}</section>
 <h2>分证券情绪</h2>
 {''.join(_symbol_card(symbol) for symbol in symbols)}
@@ -168,6 +175,8 @@ def write_report(root: Path, daily: dict) -> str:
     reports.mkdir(parents=True, exist_ok=True)
     content = render_report(daily)
     target = reports / f"{daily['date']}.html"
-    target.write_text(content, encoding="utf-8")
-    (reports / "latest.html").write_text(content, encoding="utf-8")
+    for path in (target, reports / "latest.html"):
+        temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+        temporary.write_text(content, encoding="utf-8")
+        atomic_replace(temporary, path)
     return str(target.relative_to(Path(root))).replace("\\", "/")

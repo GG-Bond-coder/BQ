@@ -6,11 +6,11 @@
 
 | 项目 | 最近结果 | 证据 |
 |---|---|---|
-| 全部测试 | `88 passed` | 本次 `pytest -q`；`evidence/VERIFICATION.txt`、`evidence/gui/VERIFICATION.txt` 记录此前 87 项回归 |
+| 全部测试 | `110 passed` | 本次 `pytest -q`；`evidence/gui/VERIFICATION.txt` 记录 GUI 与回归证据 |
 | 离线烟测 | `OFFLINE_SMOKE_PASS rows=10 final_equity=10198.00 reproducible=true reconcile=true` | `evidence/smoke.json` |
 | 环境盘点 | 研究环境 3.13.8 / 64 位；VeighNa 4.4.0 导入全部 ok | `evidence/environment.json` |
 | BaoStock 一日 ETF | 1419 行；`510030` 2026-02-05 `close=1.0870`、`amount=4990416.0000` | `evidence/network_probe.json` |
-| GUI 自检 | `controls=8 tables=6`；Qt 6.8.2.1；启动检查 `ok=true`；组件测试 12 项 | `evidence/gui/VERIFICATION.txt`、`local/gui/component-test-results.json` |
+| GUI 自检 | `controls=8 tables=6`；Qt 6.8.2.1；启动检查 `ok=true`；组件测试 13 项 | `evidence/gui/VERIFICATION.txt`、`local/gui/component-test-results.json` |
 | 桌面点击确认 | 待真实可见窗口确认 | 组件级 QProcess 测试已通过 |
 
 测试构成：
@@ -20,8 +20,11 @@
 | `tests/test_data.py` | 28 | 字段校验、幂等导入、快照、PIT、损坏检测、BaoStock 适配器 |
 | `tests/test_engine.py` | 26 | 手算账本、T+1、停牌/限制价、容量、费用、日期化规则、公司行动 |
 | `tests/test_execution.py` | 16 | 离线 Broker、幂等、撤单竞态、UNKNOWN、单写者、备份、对账 |
-| `tests/test_gui_bridge.py` | 13 | GUI 子进程边界、参数覆盖、路径/哈希校验、联网门禁 |
+| `tests/test_gui_bridge.py` | 14 | GUI 子进程边界、参数覆盖、路径/哈希校验、联网门禁、模拟盘动作 |
 | `tests/test_integration.py` | 5 | 全链路、默认离线、小样本指标、限价有效性、报告来源标记 |
+| `tests/test_sentiment.py` | 9 | 三源解析、抓取隔离、词典、聚合、并发存储、云端同步 |
+| `tests/test_paper.py` | 4 | 模拟盘买入、T+1、卖出、撤单、非法参数、快照隔离 |
+| `tests/test_stress.py` | 8 | 并发写、跨进程分析、模糊 HTML、3000 帖压力、指标边界、长样本完整指标、并发回测 |
 
 ## 2. 任务书第 10.2 节逐项对应
 

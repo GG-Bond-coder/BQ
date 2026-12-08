@@ -6,14 +6,14 @@
 
 1. 点击工具栏 **载入演示**，自动生成并展示五日手算回测。
 2. 左侧选择策略和资金参数，点击 **运行回测**。
-3. 中间切换净值 / 行情，下方查看委托、成交、持仓与资金。
+3. 中间切换净值 / 行情，下方查看委托、成交、持仓、资金、**分析** 与 **模拟盘**。
 4. 右侧双击历史运行记录；右上角 **打开报告** 查看完整 HTML。
 
 详见 [GUI 使用说明](docs/GUI使用说明.md)。图形界面使用已有 VeighNa 的 Qt，计算使用项目独立 `.venv`；没有更改原 VeighNa 安装。启动失败时用 `启动量化平台.cmd` 查看诊断。
 
 ## 股民舆情日报
 
-东方财富股吧公开列表每天可抓取一次，生成每只证券的舆情分、看多/看空比例、热度、置信度和帖子摘要；雪球等其它论坛可通过 CSV/JSON 导入。舆情只作为参考面板和 HTML 日报，不进入回测撮合。
+东方财富、新浪股吧和淘股吧的公开列表页每天可抓取，生成每只证券的舆情分、看多/看空比例、热度、置信度、来源计数和帖子摘要；雪球、同花顺等需要登录或脚本渲染的论坛可通过 CSV/JSON 导入。抓取并发安全、单源失败不阻断其它来源，舆情只作为参考面板和 HTML 日报，不进入回测撮合。
 
 ```powershell
 .\.venv\Scripts\python.exe -m personal_quant sentiment daily `
@@ -21,6 +21,22 @@
 ```
 
 桌面工作台右上角 **更多 → 打开舆情日报** 查看最新报告。云端每天 12:20 / 21:20 两次运行的工作流和同步方法见 [舆情指标说明](docs/sentiment.md)。
+
+## 回测指标与自动分析
+
+每份运行记录在 `summary.json`、HTML 报告和 GUI **分析** 页输出收益、年化、基准、超额、Alpha/Beta、夏普、索提诺、卡玛、波动率、最大回撤及峰谷/修复、VaR/CVaR、胜率、盈亏比、月度收益、换手、仓位、费用和成交率。基准为配置证券的等权买入持有近似；样本少于 20 个会话时年化类指标留空，自动分析会明确提示样本限制。报告同时叠加策略与基准曲线。
+
+## 本地模拟盘
+
+GUI 底部 **模拟盘** 页或 CLI 使用同一份快照下单，账本持久化到 `local/paper/<session>/ledger.db`，支持幂等提交、冻结资金/持仓、T+1 可卖、次日开盘撮合、上一日成交量容量、涨跌停/停牌/限价检查和逐日估值。
+
+```powershell
+.\.venv\Scripts\python.exe -m personal_quant paper status --config configs\demo.toml --snapshot demo
+.\.venv\Scripts\python.exe -m personal_quant paper submit --side BUY --instrument XSHG.600000 --quantity 100 --limit-price 11
+.\.venv\Scripts\python.exe -m personal_quant paper advance
+```
+
+模拟盘不连接券商、不访问网络，也不代表实盘可成交。
 
 依据上级目录《VeighNa 个人量化平台 Codex 开发任务书》实现的首个可运行增量。新项目与已有 `D:\veighna_studio` 分开；默认 `replay`，不加载真实下单通道。
 
@@ -37,7 +53,7 @@
 | [验收矩阵](docs/acceptance.md) | 任务书 10.2 节逐项对应、手算基准、证据索引 |
 | [运维与恢复](docs/operations.md) | 日常顺序、告警阈值、备份恢复、故障处理 |
 | [GUI 使用说明](docs/GUI使用说明.md) | 桌面工作台操作 |
-| [股民舆情指标](docs/sentiment.md) | 东财股吧抓取、词典打分、日报、导入与云端定时任务 |
+| [股民舆情指标](docs/sentiment.md) | 东财/新浪/淘股吧抓取、词典打分、并发存储、日报、导入与云端定时任务 |
 | [报告说明](docs/report-surface.md) | 报告内容、统计口径与未实现项 |
 
 ## 快速开始（PowerShell）
@@ -54,7 +70,7 @@ cd D:\量化开发\personal-quant
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-命令会打印 `report` 的本机路径。用浏览器打开 `local/runs/<run_id>/report.html`；同目录保留运行清单、统计和订单、成交、持仓、权益、信号、事件 Parquet。`scripts/smoke.py` 覆盖导入、校验、快照、手算/等权/买入持有、`replay` 和本地对账，并写 `evidence/smoke.json`；它不执行 `doctor`、联网取数或 VeighNa 投影。当前回归为 `95 passed`，烟测输出 `OFFLINE_SMOKE_PASS ... final_equity=10198.00`。
+命令会打印 `report` 的本机路径。用浏览器打开 `local/runs/<run_id>/report.html`；同目录保留运行清单、统计和订单、成交、持仓、权益、信号、事件 Parquet。`scripts/smoke.py` 覆盖导入、校验、快照、手算/等权/买入持有、`replay` 和本地对账，并写 `evidence/smoke.json`；它不执行 `doctor`、联网取数或 VeighNa 投影。当前回归为 `110 passed`，烟测输出 `OFFLINE_SMOKE_PASS ... final_equity=10198.00`。
 
 ## 重建独立环境
 

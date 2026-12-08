@@ -7,9 +7,9 @@
     "manifest_path": "\\\\?\\D:\\量化开发\\personal-quant\\local\\catalog\\snapshots\\b044d077d87c5d6fad09edd507e4b46f27ecea0da4a7d1c3ea4cce70fe161611\\manifest.json"
   },
   "hand_calculated": {
-    "run_id": "5b18828772095e834413",
-    "report": "D:\\量化开发\\personal-quant\\local\\runs\\5b18828772095e834413\\report.html",
-    "directory": "D:\\量化开发\\personal-quant\\local\\runs\\5b18828772095e834413",
+    "run_id": "9c3de9679899b058ae59",
+    "report": "D:\\量化开发\\personal-quant\\local\\runs\\9c3de9679899b058ae59\\report.html",
+    "directory": "D:\\量化开发\\personal-quant\\local\\runs\\9c3de9679899b058ae59",
     "summary": {
       "strategy": "hand_calculated",
       "initial_cash": "10000.00",
@@ -21,16 +21,46 @@
       "unfilled_quantity": 0,
       "data_complete": true,
       "trading_days": 5,
+      "annualized_return": null,
       "max_drawdown": 9.999999999998899e-05,
-      "drawdown_peak": "initial",
+      "drawdown_peak": "2026-01-05",
       "drawdown_trough": "2026-01-06",
       "drawdown_recovery": "2026-01-07",
+      "drawdown_days": 1,
+      "drawdown_recovery_days": 1,
+      "drawdown_top": [
+        {
+          "depth": 9.999999999998899e-05,
+          "peak": "2026-01-05",
+          "trough": "2026-01-06",
+          "recovery": "2026-01-07",
+          "duration": 1
+        }
+      ],
       "annual_volatility": null,
+      "downside_volatility": null,
       "sharpe": null,
+      "sortino": null,
+      "calmar": null,
       "cagr": null,
+      "var_95": 9.999999999998899e-05,
+      "cvar_95": 9.999999999998899e-05,
+      "max_daily_gain": 0.019901990199019837,
+      "max_daily_loss": -9.999999999998899e-05,
+      "win_rate": 0.2,
+      "profit_days": 1,
+      "loss_days": 1,
+      "flat_days": 3,
+      "profit_loss_ratio": 199.0199019902203,
+      "best_month": "2026-01",
+      "best_month_return": 0.01980000000000004,
+      "worst_month": "2026-01",
+      "worst_month_return": 0.01980000000000004,
+      "monthly_win_rate": 1.0,
       "annualization": 252,
       "risk_free_rate": 0,
-      "metric_note": "fewer than 20 sessions: annual metrics omitted",
+      "sample_sufficient": false,
+      "metric_note": "rf=0；少于 20 个会话时年化与风险调整指标留空",
       "monthly_returns": {
         "2026-01": 0.01980000000000004
       },
@@ -41,11 +71,20 @@
         0.0,
         0.0
       ],
+      "benchmark_return": 0.04045454545454552,
+      "excess_return": -0.02065454545454548,
+      "benchmark_volatility": null,
+      "beta": 0.37059952355529574,
+      "alpha": null,
+      "tracking_error": null,
+      "information_ratio": null,
+      "daily_beat_benchmark": 0.2,
+      "benchmark_name": "equal_weight_universe",
       "filled_quantity_rate": 1.0,
       "gross_turnover": 0.30636649338841343,
       "average_exposure": 0.10393810512645694,
       "turnover_convention": "sum absolute fill notional / average daily equity; no annualization",
-      "run_id": "5b18828772095e834413",
+      "run_id": "9c3de9679899b058ae59",
       "stress_scenarios": {
         "double_cost": {
           "strategy": "hand_calculated",
@@ -83,13 +122,23 @@
           "data_complete": true,
           "trading_days": 5
         }
-      }
+      },
+      "analysis": [
+        "区间收益 1.98%；基准 4.05%，超额 -2.07%。",
+        "样本少于 20 个会话，年化、夏普等统计量不具稳定性，已留空。",
+        "最大回撤 0.01%，峰谷间隔 1 个会话，修复日 2026-01-07。",
+        "Beta 0.37，Alpha —，信息比率 0.00，跟踪误差 —。",
+        "日胜率 20.00%，盈亏比 199.02，月度胜率 100.00%。",
+        "换手率（累计成交额/平均权益）0.31，平均仓位 10.39%，费用 2.00 元。",
+        "委托成交率 100.00%；未成交原因见委托表，包含涨跌停、停牌、容量不足或限价不可成交。",
+        "以上为历史样本的机械统计，不构成投资建议；参数微调也可能改变结论。"
+      ]
     }
   },
   "equal_weight": {
-    "run_id": "48edc6d58d63e44f1fc6",
-    "report": "D:\\量化开发\\personal-quant\\local\\runs\\48edc6d58d63e44f1fc6\\report.html",
-    "directory": "D:\\量化开发\\personal-quant\\local\\runs\\48edc6d58d63e44f1fc6",
+    "run_id": "ff4a9f87c33df132c457",
+    "report": "D:\\量化开发\\personal-quant\\local\\runs\\ff4a9f87c33df132c457\\report.html",
+    "directory": "D:\\量化开发\\personal-quant\\local\\runs\\ff4a9f87c33df132c457",
     "summary": {
       "strategy": "equal_weight",
       "initial_cash": "10000.00",
@@ -101,16 +150,53 @@
       "unfilled_quantity": 0,
       "data_complete": true,
       "trading_days": 5,
+      "annualized_return": null,
       "max_drawdown": 0.00019999999999997797,
-      "drawdown_peak": "initial",
+      "drawdown_peak": "2026-01-05",
       "drawdown_trough": "2026-01-06",
       "drawdown_recovery": "2026-01-07",
+      "drawdown_days": 1,
+      "drawdown_recovery_days": 1,
+      "drawdown_top": [
+        {
+          "depth": 0.00019999999999997797,
+          "peak": "2026-01-05",
+          "trough": "2026-01-06",
+          "recovery": "2026-01-07",
+          "duration": 1
+        },
+        {
+          "depth": 9.619084263179367e-05,
+          "peak": "2026-01-07",
+          "trough": "2026-01-08",
+          "recovery": null,
+          "duration": 1
+        }
+      ],
       "annual_volatility": null,
+      "downside_volatility": null,
       "sharpe": null,
+      "sortino": null,
+      "calmar": null,
       "cagr": null,
+      "var_95": 0.00019999999999997797,
+      "cvar_95": 0.00019999999999997797,
+      "max_daily_gain": 0.039807961592318364,
+      "max_daily_loss": -0.00019999999999997797,
+      "win_rate": 0.2,
+      "profit_days": 1,
+      "loss_days": 2,
+      "flat_days": 2,
+      "profit_loss_ratio": 268.7994081019456,
+      "best_month": "2026-01",
+      "best_month_return": 0.03950000000000009,
+      "worst_month": "2026-01",
+      "worst_month_return": 0.03950000000000009,
+      "monthly_win_rate": 1.0,
       "annualization": 252,
       "risk_free_rate": 0,
-      "metric_note": "fewer than 20 sessions: annual metrics omitted",
+      "sample_sufficient": false,
+      "metric_note": "rf=0；少于 20 个会话时年化与风险调整指标留空",
       "monthly_returns": {
         "2026-01": 0.03950000000000009
       },
@@ -121,12 +207,31 @@
         9.619084263179367e-05,
         9.619084263179367e-05
       ],
+      "benchmark_return": 0.04045454545454552,
+      "excess_return": -0.0009545454545454302,
+      "benchmark_volatility": null,
+      "beta": 0.7420122224934982,
+      "alpha": null,
+      "tracking_error": null,
+      "information_ratio": null,
+      "daily_beat_benchmark": 0.2,
+      "benchmark_name": "equal_weight_universe",
       "filled_quantity_rate": 1.0,
       "gross_turnover": 0.9280243826195687,
       "average_exposure": 0.5752184815338885,
       "turnover_convention": "sum absolute fill notional / average daily equity; no annualization",
-      "run_id": "48edc6d58d63e44f1fc6",
-      "stress_scenarios": {}
+      "run_id": "ff4a9f87c33df132c457",
+      "stress_scenarios": {},
+      "analysis": [
+        "区间收益 3.95%；基准 4.05%，超额 -0.10%。",
+        "样本少于 20 个会话，年化、夏普等统计量不具稳定性，已留空。",
+        "最大回撤 0.02%，峰谷间隔 1 个会话，修复日 2026-01-07。",
+        "Beta 0.74，Alpha —，信息比率 0.00，跟踪误差 —。",
+        "日胜率 20.00%，盈亏比 268.80，月度胜率 100.00%。",
+        "换手率（累计成交额/平均权益）0.93，平均仓位 57.52%，费用 5.00 元。",
+        "委托成交率 100.00%；未成交原因见委托表，包含涨跌停、停牌、容量不足或限价不可成交。",
+        "以上为历史样本的机械统计，不构成投资建议；参数微调也可能改变结论。"
+      ]
     }
   },
   "reconcile": {

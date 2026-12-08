@@ -17,6 +17,24 @@ timeout_seconds = 20
 # 只在列表中保留目标交易日附近的帖子，避免把旧帖反复计入。
 lookback_days = 1
 
+[sources.sina_guba]
+enabled = true
+base_url = "https://guba.sina.com.cn"
+pages = 2
+delay_seconds = 1.5
+timeout_seconds = 20
+# 新浪股吧活跃度较低，放宽回溯窗口以补齐最近几天的帖子。
+lookback_days = 10
+
+[sources.taoguba]
+enabled = true
+base_url = "https://www.tgb.cn"
+# 个股讨论页只有服务端渲染的首屏帖子，不追登录后的深分页。
+pages = 1
+delay_seconds = 1.5
+timeout_seconds = 20
+lookback_days = 10
+
 [analysis]
 # 低于该帖子数时置信度标为“低”。
 min_posts = 5

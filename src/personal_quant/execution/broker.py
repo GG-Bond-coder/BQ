@@ -90,7 +90,8 @@ class _WriterLock:
 
 
 class LocalPaperBroker:
-    def __init__(self, db_path, initial_cash="10000", mode="paper", account="SIM"):
+    def __init__(self, db_path, initial_cash="10000", mode="paper", account="SIM",
+                 mark_restart=True):
         if mode not in {"paper", "replay"}:
             raise ValueError("OFFLINE_MODE_REQUIRED")
         cash = money(initial_cash)
@@ -130,7 +131,7 @@ class LocalPaperBroker:
                 elif self._meta("mode") != mode or self._meta("account") != account:
                     raise ValueError("DATABASE_ENVIRONMENT_ACCOUNT_MISMATCH")
                 active = self.db.execute("SELECT client_order_id FROM orders WHERE state NOT IN ('FILLED','CANCELED','REJECTED','EXPIRED')").fetchall()
-                if active:
+                if active and mark_restart:
                     self.db.execute("UPDATE orders SET state='UNKNOWN',reason='RESTART_REQUIRES_RECONCILIATION' WHERE state NOT IN ('FILLED','CANCELED','REJECTED','EXPIRED')")
                     self._set("recovery_required", "1")
                     self._event("RESTART_UNKNOWN", {"orders": [r[0] for r in active]})
@@ -174,11 +175,12 @@ class LocalPaperBroker:
                 "explicit_fill_events": True, "persistent_idempotency": True,
                 "scope": "offline_execution_contract_fixture"}
 
-    def submit(self, intent: dict) -> str:
+    def submit(self, intent: dict, allow_unsettled_sell: bool = False) -> str:
         """Persist intent and reservations only; callers must deliver fills.
 
         Required keys: strategy_id, decision_id, intent_id, instrument_id, side,
-        quantity, limit_price. fee_reserve defaults to 1 CNY.
+        quantity, limit_price. fee_reserve defaults to 1 CNY. 模拟盘允许用已持有
+        但尚未 T+1 结算的数量提交下一交易日卖单，撮合发生在下一会话。
         """
         required = {"strategy_id", "decision_id", "intent_id", "instrument_id", "side", "quantity", "limit_price"}
         if not required <= intent.keys():
@@ -210,8 +212,9 @@ class LocalPaperBroker:
                 if reserved_cash > money(self._meta("cash")) - self._frozen():
                     raise ValueError("INSUFFICIENT_CASH")
             else:
-                _, sellable = self._position(payload["instrument_id"])
-                if quantity > sellable - self._sell_frozen(payload["instrument_id"]):
+                held, sellable = self._position(payload["instrument_id"])
+                reservable = held if allow_unsettled_sell else sellable
+                if quantity > reservable - self._sell_frozen(payload["instrument_id"]):
                     raise ValueError("INSUFFICIENT_SELLABLE")
                 reserved_quantity = quantity
             self.db.execute("""INSERT INTO orders(client_order_id,payload,instrument_id,side,quantity,
@@ -345,7 +348,8 @@ class LocalPaperBroker:
         for row in self.db.execute("SELECT * FROM positions ORDER BY instrument_id"):
             frozen = self._sell_frozen(row["instrument_id"])
             positions[row["instrument_id"]] = {"quantity": row["quantity"], "sellable": row["sellable"],
-                                                "frozen": frozen, "available": row["sellable"] - frozen}
+                                                "frozen": frozen,
+                                                "available": max(0, row["sellable"] - frozen)}
         frozen = money(self._frozen())
         return {"environment": self.mode, "account": self.account, "complete": True,
                 "cash": self._meta("cash"), "cash_frozen": str(frozen),

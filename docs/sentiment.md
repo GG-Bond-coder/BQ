@@ -11,14 +11,21 @@
 
 ## 数据源与边界
 
-当前自动源是**东方财富股吧公开列表页**：
+当前自动源是三个公开列表页：
 
-- 只抓取公开列表中的标题、作者、阅读数、评论数和最后更新时间。
+| 来源 | 页面 | 抓取字段 | 说明 |
+| --- | --- | --- | --- |
+| 东方财富股吧 | `guba.eastmoney.com/list,<代码>.html` | 标题、作者、阅读、评论、更新时间 | 主源；按板块代码过滤跨板块资讯 |
+| 新浪股吧 | `guba.sina.com.cn/?s=bar&name=<sh/sz代码>` | 标题、作者、点击、回复、时间 | 活跃度较低，回溯窗口放宽到 10 天 |
+| 淘股吧 | `www.tgb.cn/quotes/<代码>` | 标题、正文摘要、作者、发帖时间 | 服务端渲染首屏，不追登录后深分页 |
+
+- 只抓取公开列表中的标题、作者、阅读/回复数和更新时间；淘股吧额外读取列表自带的正文摘要。
 - 详情页需要登录或滑动验证码时不抓取，也不绕过任何验证码、登录或访问控制。
 - 页面请求低频、串行，默认每次间隔 1.5 秒，只抓配置中的证券板块。
-- 股吧列表可能混入跨板块资讯和广告帖，程序按板块代码、标题去重和广告关键词过滤，但不能保证完全干净。
+- 列表可能混入广告、荐股和跨板块资讯，程序按板块代码、标题去重和广告关键词过滤，但不能保证完全干净。
+- 单个来源失败会记录在 `errors`，其它来源继续；`source_status` 标记每个来源的 `ok/empty/failed/disabled`。
 
-雪球、淘股吧、同花顺等论坛先通过 **CSV/JSON 手工导入**接入，避免依赖登录 Cookie。导入字段：
+雪球、同花顺等需要登录或脚本渲染的论坛通过 **CSV/JSON 手工导入**接入，避免依赖登录 Cookie。导入字段：
 
 ```csv
 instrument_id,published_at,title,content,author,reads,comments,url,source
@@ -69,6 +76,14 @@ cd "D:\量化开发\personal-quant"
 - 广告、荐股、拉群等关键词直接剔除；同标题帖子只保留一条。
 - 置信度按当日有效帖子数：低于配置的 `min_posts` 为低，达到 `confidence_posts` 为高。
 - 词典模型对反讽、暗语、跨板块噪音仍会误判，因此舆情只适合作为参考，不应单独触发交易。
+- 单帖标题截断到 500 字、正文截断到 2000 字，避免超长文本拖垮聚合。
+
+## 并发与压力
+
+- 帖子归档使用跨进程文件锁 + 临时文件原子替换；多个抓取/导入进程同时写同一交易日不会丢帖或留下半个 Parquet。
+- JSON、日报 HTML 同样原子写入，GUI 读取时不会看到未完成的文件。
+- 回归包含 12 线程并发写、6 个交易日并发写、120 组随机/截断 HTML 模糊解析、3000 帖压力聚合与报告渲染、8 线程并发回测确定性检查。
+- 命令 `pytest -q` 会运行全部压力与并发用例；当前基线见 README 的回归数量。
 
 ## 云端每天两次
 
@@ -84,12 +99,12 @@ cd "D:\量化开发\personal-quant"
 - 使用 Actions cache 在两次运行之间保留 `local/sentiment` 归档，近 7 次趋势可以跨天累积。
 - 若抓取结果为空或全部失败，工作流会在发布前失败，不会用空数据覆盖上一份云端日报。
 
-启用步骤（需要你自己的 GitHub 账号，当前工作目录不是 Git 仓库，也没有云端凭据）：
+启用步骤（需要你自己的 GitHub 账号；本地 Git 仓库已初始化并提交，但还没有配置远程仓库或云端凭据）：
 
 1. 新建一个 GitHub 仓库；免费 Pages 需要公开仓库，私有仓库 Pages 取决于账号套餐。
-2. 在本目录执行 `git init`、提交并 push 到该仓库；`.gitignore` 已排除 `.venv/` 和 `local/`。
-3. 仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
-4. 在 **Actions** 页启用 `sentiment-daily`；可手动 `Run workflow` 验证一次。
+2. 添加本机 SSH 公钥（或使用 Personal Access Token），然后在本目录执行 `git remote add origin <repo>` 并 push；`.gitignore` 已排除 `.venv/` 和 `local/`。
+3. 仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**；工作流也尝试通过 `configure-pages` 自动启用。
+4. 推送会自动触发一次 `sentiment-daily`；也可在 **Actions** 页手动 `Run workflow` 验证。
 5. 发布地址形如 `https://<user>.github.io/<repo>/sentiment`，写入 `configs/sentiment.toml` 的 `cloud.base_url`。
 6. 本机同步：
 
@@ -115,8 +130,9 @@ cd "D:\量化开发\personal-quant"
 
 - `universe.instruments`：证券代码列表，板块代码取点号后的六位数字。
 - `names`：报告和 GUI 显示名。
-- `sources.eastmoney_guba.pages`：每个板块最多抓取几页列表。
-- `lookback_days`：列表回溯天数；默认 1，用于补抓前一晚的帖子。
+- `sources.<name>.enabled`：是否启用东方财富、新浪或淘股吧自动源。
+- `sources.<name>.pages`：每个板块最多抓取几页列表；淘股吧只有首屏。
+- `lookback_days`：列表回溯天数；东方财富默认 1，新浪/淘股吧默认 10，用于补齐低活跃板块。
 - `delay_seconds`、`timeout_seconds`：低频抓取参数。
 - `analysis.min_posts`、`confidence_posts`：置信度阈值。
 - `analysis.spam_keywords`：广告过滤词。
@@ -124,7 +140,7 @@ cd "D:\量化开发\personal-quant"
 
 ## 限制
 
-- 只分析标题；没有绕过详情页验证码，因此正文语义缺失。
+- 东方财富和新浪只分析标题；淘股吧带列表正文摘要；没有绕过详情页验证码，深层正文语义仍缺失。
 - 论坛页面结构可能变化，解析失败会写入 `errors` 和日报提示，不会伪造数据。
 - 首次部署前没有历史舆情；近 7 次趋势会从第一次运行开始积累。
 - 舆情不是投资建议，也不能替代数据质量、限制价、流动性和风控检查。

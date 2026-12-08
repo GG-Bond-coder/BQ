@@ -134,6 +134,7 @@ def _score(text: str, multiplier: float, spam_keywords):
 
 def analyze_text(title: str, content: str = "", spam_keywords=()) -> dict:
     """Return a score in [-1, 1] plus explainable matched terms."""
+    title, content = str(title or "")[:500], str(content or "")[:2000]
     keywords = tuple(DEFAULT_SPAM) + tuple(spam_keywords or ())
     title_raw, title_pos, title_neg, title_spam = _score(title, 1.2, keywords)
     content_raw, content_pos, content_neg, content_spam = _score(content, .8, keywords) if content else (0.0, [], [], False)
