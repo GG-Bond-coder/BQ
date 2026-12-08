@@ -6,7 +6,7 @@
 
 | 项目 | 最近结果 | 证据 |
 |---|---|---|
-| 全部测试 | `110 passed` | 本次 `pytest -q`；`evidence/gui/VERIFICATION.txt` 记录 GUI 与回归证据 |
+| 全部测试 | `116 passed` | 本次 `pytest -q`；`evidence/gui/VERIFICATION.txt` 记录 GUI 与回归证据 |
 | 离线烟测 | `OFFLINE_SMOKE_PASS rows=10 final_equity=10198.00 reproducible=true reconcile=true` | `evidence/smoke.json` |
 | 环境盘点 | 研究环境 3.13.8 / 64 位；VeighNa 4.4.0 导入全部 ok | `evidence/environment.json` |
 | BaoStock 一日 ETF | 1419 行；`510030` 2026-02-05 `close=1.0870`、`amount=4990416.0000` | `evidence/network_probe.json` |

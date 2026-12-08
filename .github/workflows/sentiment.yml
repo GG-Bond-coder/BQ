@@ -77,6 +77,8 @@ jobs:
           cp local/sentiment/latest.json public/sentiment/latest.json
           cp local/sentiment/reports/latest.html public/sentiment/index.html
           cp local/sentiment/reports/*.html public/sentiment/reports/
+          mkdir -p public/sentiment/insights
+          cp local/sentiment/insights/*.json public/sentiment/insights/
           cp sentiment-output.json public/sentiment/run.json
           cat > public/index.html <<'EOF'
           <!doctype html><meta charset="utf-8">

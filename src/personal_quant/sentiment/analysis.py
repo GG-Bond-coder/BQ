@@ -4,14 +4,10 @@ from __future__ import annotations
 from collections import Counter
 from datetime import datetime
 import math
-import re
 
+from personal_quant.sentiment.cleaning import clean_posts
 from personal_quant.sentiment.lexicon import analyze_text, label_for
 from personal_quant.sentiment.sources import CST
-
-
-def _title_key(title: str) -> str:
-    return re.sub(r"[\W_]+", "", title.lower())
 
 
 def _heat(reads: int, comments: int, mentions: int) -> int:
@@ -34,36 +30,34 @@ def _confidence(mentions: int, analysis: dict) -> tuple[str, float]:
 
 
 def analyze_posts(posts: list[dict], trade_date: str, config: dict,
-                  previous: dict | None = None, errors: list[str] | None = None) -> dict:
+                  previous: dict | None = None, errors: list[str] | None = None,
+                  cleaning: dict | None = None) -> dict:
     analysis = config.get("analysis") or {}
     spam_keywords = analysis.get("spam_keywords") or []
     names = config.get("names") or {}
     instruments = (config.get("universe") or {}).get("instruments") or []
+    cleaning = cleaning or clean_posts(posts, trade_date, config)
+    cleaned_report = cleaning["report"]
     grouped = {}
-    for post in posts:
-        if str(post.get("trade_date")) != trade_date:
-            continue
+    for post in cleaning["posts"]:
         grouped.setdefault(str(post.get("instrument_id")), []).append(post)
 
     symbols, warnings = {}, list(errors or [])
     total_spam = 0
     for instrument in instruments:
         rows = grouped.get(instrument, [])
-        seen, analyzed, spam_count = set(), [], 0
+        instrument_cleaning = (cleaned_report.get("by_instrument") or {}).get(instrument) or {}
+        instrument_removed = instrument_cleaning.get("removed") or {}
+        analyzed, spam_count = [], int(instrument_removed.get("spam") or 0)
         for post in rows:
-            result = analyze_text(post.get("title", ""), post.get("content", ""), spam_keywords)
-            if result["spam"]:
-                spam_count += 1
-                continue
-            key = _title_key(post.get("title", ""))
-            if not key or key in seen:
-                continue
-            seen.add(key)
+            title = post.get("title_normalized") or post.get("title", "")
+            content = post.get("content_normalized") or post.get("content", "")
+            result = analyze_text(title, content, spam_keywords)
             reads = int(post.get("reads") or 0)
             comments = int(post.get("comments") or 0)
             weight = 1 + min(8.0, math.log1p(reads) + 1.5 * math.log1p(comments))
             analyzed.append({
-                "title": post.get("title", ""),
+                "title": title,
                 "author": post.get("author", ""),
                 "published_at": post.get("published_at", ""),
                 "url": post.get("url", ""),
@@ -128,6 +122,12 @@ def analyze_posts(posts: list[dict], trade_date: str, config: dict,
             "bearish_ratio": round(bearish / mentions, 4) if mentions else 0.0,
             "neutral_ratio": round(neutral / mentions, 4) if mentions else 0.0,
             "spam_filtered": spam_count,
+            "low_info_filtered": int(instrument_removed.get("low_information") or 0),
+            "duplicates_removed": int(instrument_removed.get("duplicate_exact") or 0)
+            + int(instrument_removed.get("duplicate_near") or 0),
+            "cleaning_removed": max(
+                0, int(instrument_cleaning.get("input") or 0) - int(instrument_cleaning.get("kept") or mentions)
+            ),
             "source_counts": dict(Counter(row["source"] for row in analyzed)),
             "delta_score": round(score - float(previous_symbol.get("score", 0)), 4)
             if previous_symbol else None,
@@ -184,11 +184,13 @@ def analyze_posts(posts: list[dict], trade_date: str, config: dict,
         "date": trade_date,
         "generated_at": datetime.now(CST).isoformat(timespec="seconds"),
         "status": "ready" if mentions else "empty",
-        "method": "公开列表标题/摘要 + 本地金融词典；按阅读/评论互动量加权",
+        "method": "公开列表标题/摘要 + 文本清洗 + 本地金融词典；按阅读/评论互动量加权",
         "sources": sources,
         "overall": overall,
         "symbols": symbols,
         "post_count": mentions,
         "spam_filtered": total_spam,
+        "cleaning": cleaned_report,
+        "quality": cleaned_report.get("quality") or {},
         "warnings": list(dict.fromkeys(warnings)),
     }

@@ -127,6 +127,15 @@ def render_report(daily: dict) -> str:
     )
     sources = "、".join(SOURCE_LABELS.get(item, item) for item in daily.get("sources") or []) or "暂无"
     generated = daily.get("generated_at", "")
+    insights = daily.get("insights") or {}
+    insight_html = ""
+    if insights.get("report"):
+        insight_html = (
+            '<section class="notice"><strong>清洗与深度分析</strong>'
+            f'<p class="muted">数据质量 {_esc(insights.get("grade") or "-")} · '
+            f'风险提示 {_esc(insights.get("risk_count", 0))} 条 · '
+            f'<a href="{_esc(Path(insights["report"]).name)}">打开分析报告 →</a></p></section>'
+        )
     return f"""<!doctype html>
 <html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -160,6 +169,7 @@ h1{{font-size:30px;margin:8px 0 6px}}h2{{font-size:20px;margin:30px 0 12px}}h3{{
 <h2>分证券情绪</h2>
 {''.join(_symbol_card(symbol) for symbol in symbols)}
 {warning_html}
+{insight_html}
 <section class="notice"><strong>口径与限制</strong>
 <ul>
 <li>只抓取公开列表页中的标题、作者、阅读和评论数；详情页需要登录或验证码时不抓取，也不绕过任何访问控制。</li>

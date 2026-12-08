@@ -1,5 +1,5 @@
 {
-  "changed_branch": "BILLIONAIRE QUANT gui.main: bootstrap exit2 -> Binance-style dark Qt terminal, 8 actions, 6 detail tables, top navigation, market header with last price/session range, watchlist, equity/K-line charts with right price axis and last-price tags, asynchronous isolated backend; multi-forum public sentiment (Eastmoney/Sina/Taoguba) with lexicon scoring, concurrency-safe store, HTML report, GUI badge/detail tab and cloud workflow; JoinQuant-style return/risk/benchmark metrics with automatic analysis tab; snapshot-driven paper trading ledger with order ticket, T+1 settlement and next-session matching; numeric sorting and explicit snapshot chart switching",
+  "changed_branch": "BILLIONAIRE QUANT gui.main: bootstrap exit2 -> Binance-style dark Qt terminal, 8 actions, 6 detail tables, top navigation, market header with last price/session range, watchlist, equity/K-line charts with right price axis and last-price tags, asynchronous isolated backend; multi-forum public sentiment (Eastmoney/Sina/Taoguba) with lexicon scoring, deterministic cleaning/quality insights, concurrency-safe store, HTML daily/insight reports, GUI badge/detail/insight buttons and cloud workflow; JoinQuant-style return/risk/benchmark metrics with automatic analysis tab; snapshot-driven paper trading ledger with order ticket, T+1 settlement and next-session matching; numeric sorting and explicit snapshot chart switching",
   "paths": {
     "MODIFIED_FILE": "D:\\量化开发\\personal-quant\\src\\personal_quant\\gui.py",
     "DIFF_FILE": "D:\\量化开发\\personal-quant\\evidence\\gui\\DIFF_FILE.patch",
@@ -7,7 +7,7 @@
     "ROLLBACK": "D:\\量化开发\\personal-quant\\evidence\\gui\\ROLLBACK.sh"
   },
   "baseline_sha256": "fecc87eeafc309edd7a95805a47b40cd7894b9cb18c1ebd277a7c117415d35f7",
-  "modified_sha256": "7431469fba6734609b1f08f0e3e09f75dd09df6dcb5adf1fe3ad54a753df212f",
+  "modified_sha256": "b2ad879440a94d87c60cd5a9ef3c1c7e6b8a73831946cc1c25111673b2202c11",
   "pre_theme_sha256": "47625cd8ecc847a08502d9641706b4bbe8ae611eb3f5ee7b89516fb14e595b4c",
   "records": {
     "BASELINE": {
@@ -34,14 +34,14 @@
     "REGRESSION": {
       "command": "D:\\量化开发\\personal-quant\\.venv\\Scripts\\python.exe -m pytest -q",
       "input": "arguments only; no stdin",
-      "stdout": "........................................................................ [ 65%]\n......................................                                   [100%]\n110 passed in 14.67s\n",
+      "stdout": "........................................................................ [ 62%]\n............................................                             [100%]\n116 passed in 15.84s\n",
       "stderr": "",
       "exit_status": 0
     },
     "SENTIMENT_STATUS": {
       "command": "D:\\量化开发\\personal-quant\\.venv\\Scripts\\python.exe -m personal_quant sentiment status --config configs/sentiment.toml",
       "input": "arguments only; no stdin",
-      "stdout": "{\n  \"status\": \"ready\",\n  \"date\": \"2026-12-08\",\n  \"generated_at\": \"2026-12-08T22:54:53+08:00\",\n  \"report\": \"local/sentiment/reports/2026-12-08.html\",\n  \"overall\": {\n    \"score\": -0.2301,\n    \"label\": \"偏空\",\n    \"mentions\": 39,\n    \"reads\": 8707,\n    \"comments\": 111,\n    \"heat\": 75,\n    \"bullish\": 1,\n    \"bearish\": 16,\n    \"neutral\": 22,\n    \"bullish_ratio\": 0.0256,\n    \"bearish_ratio\": 0.4103,\n    \"delta_score\": -0.0331,\n    \"delta_mentions\": 13\n  },\n  \"symbols\": [\n    \"XSHG.600000\",\n    \"XSHG.510030\"\n  ],\n  \"post_count\": 39\n}\n",
+      "stdout": "{\n  \"status\": \"ready\",\n  \"date\": \"2026-12-08\",\n  \"generated_at\": \"2026-12-08T23:22:02+08:00\",\n  \"report\": \"local/sentiment/reports/2026-12-08.html\",\n  \"insights\": {\n    \"report\": \"local/sentiment/reports/insights-2026-12-08.html\",\n    \"json\": \"local/sentiment/insights/2026-12-08.json\",\n    \"grade\": \"C\",\n    \"quality\": {\n      \"XSHG.600000\": {\n        \"grade\": \"C\",\n        \"score\": 50.2,\n        \"reasons\": [\n          \"有效帖子 33 条\",\n          \"独立作者 13（有效 3.6）\",\n          \"来源 1 个\",\n          \"头部作者占比 48%\",\n          \"疑似资讯号占比 21%\",\n          \"清洗剔除 4 条（11%）\"\n        ]\n      },\n      \"XSHG.510030\": {\n        \"grade\": \"D\",\n        \"score\": 0.0,\n        \"reasons\": [\n          \"当日无有效帖子\"\n        ]\n      }\n    },\n    \"risk_count\": 5\n  },\n  \"quality\": {\n    \"XSHG.600000\": {\n      \"grade\": \"C\",\n      \"score\": 50.2,\n      \"reasons\": [\n        \"有效帖子 33 条\",\n        \"独立作者 13（有效 3.6）\",\n        \"来源 1 个\",\n        \"头部作者占比 48%\",\n        \"疑似资讯号占比 21%\",\n        \"清洗剔除 4 条（11%）\"\n      ]\n    },\n    \"XSHG.510030\": {\n      \"grade\": \"D\",\n      \"score\": 0.0,\n      \"reasons\": [\n        \"当日无有效帖子\"\n      ]\n    }\n  },\n  \"overall\": {\n    \"score\": -0.2728,\n    \"label\": \"偏空\",\n    \"mentions\": 33,\n    \"reads\": 1288,\n    \"comments\": 21,\n    \"heat\": 59,\n    \"bullish\": 0,\n    \"bearish\": 17,\n    \"neutral\": 16,\n    \"bullish_ratio\": 0.0,\n    \"bearish_ratio\": 0.5152,\n    \"delta_score\": -0.0476,\n    \"delta_mentions\": 9\n  },\n  \"symbols\": [\n    \"XSHG.600000\",\n    \"XSHG.510030\"\n  ],\n  \"post_count\": 33\n}\n",
       "stderr": "",
       "exit_status": 0
     },

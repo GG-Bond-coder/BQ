@@ -13,14 +13,18 @@
 
 ## 股民舆情日报
 
-东方财富、新浪股吧和淘股吧的公开列表页每天可抓取，生成每只证券的舆情分、看多/看空比例、热度、置信度、来源计数和帖子摘要；雪球、同花顺等需要登录或脚本渲染的论坛可通过 CSV/JSON 导入。抓取并发安全、单源失败不阻断其它来源，舆情只作为参考面板和 HTML 日报，不进入回测撮合。
+东方财富、新浪股吧和淘股吧的公开列表页每天可抓取，生成每只证券的舆情分、看多/看空比例、热度、置信度、来源计数和帖子摘要；雪球、同花顺等需要登录或脚本渲染的论坛可通过 CSV/JSON 导入。聚合前会做文本归一化、低信息/广告过滤、精确与近似去重、作者集中度和 A–D 数据质量分级，并输出独立的清洗与深度分析报告。抓取并发安全、单源失败不阻断其它来源，舆情只作为参考面板和 HTML 日报，不进入回测撮合。
 
 ```powershell
 .\.venv\Scripts\python.exe -m personal_quant sentiment daily `
   --config configs\sentiment.toml --date 2026-12-07 --allow-network
+
+# 仅重算清洗与深度分析
+.\.venv\Scripts\python.exe -m personal_quant sentiment insights `
+  --config configs\sentiment.toml --date 2026-12-07
 ```
 
-桌面工作台右上角 **更多 → 打开舆情日报** 查看最新报告。云端每天 12:20 / 21:20 两次运行的工作流和同步方法见 [舆情指标说明](docs/sentiment.md)。
+桌面工作台右上角 **更多 → 打开舆情日报** 查看最新报告，舆情页 **分析报告** 查看清洗漏斗、作者集中度、来源分歧和异常提示。云端每天 12:20 / 21:20 两次运行的工作流和同步方法见 [舆情指标说明](docs/sentiment.md)。
 
 ## 回测指标与自动分析
 
@@ -53,7 +57,7 @@ GUI 底部 **模拟盘** 页或 CLI 使用同一份快照下单，账本持久�
 | [验收矩阵](docs/acceptance.md) | 任务书 10.2 节逐项对应、手算基准、证据索引 |
 | [运维与恢复](docs/operations.md) | 日常顺序、告警阈值、备份恢复、故障处理 |
 | [GUI 使用说明](docs/GUI使用说明.md) | 桌面工作台操作 |
-| [股民舆情指标](docs/sentiment.md) | 东财/新浪/淘股吧抓取、词典打分、并发存储、日报、导入与云端定时任务 |
+| [股民舆情指标](docs/sentiment.md) | 东财/新浪/淘股吧抓取、词典打分、清洗与质量分析、并发存储、日报、导入与云端定时任务 |
 | [报告说明](docs/report-surface.md) | 报告内容、统计口径与未实现项 |
 
 ## 快速开始（PowerShell）
@@ -70,7 +74,7 @@ cd D:\量化开发\personal-quant
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-命令会打印 `report` 的本机路径。用浏览器打开 `local/runs/<run_id>/report.html`；同目录保留运行清单、统计和订单、成交、持仓、权益、信号、事件 Parquet。`scripts/smoke.py` 覆盖导入、校验、快照、手算/等权/买入持有、`replay` 和本地对账，并写 `evidence/smoke.json`；它不执行 `doctor`、联网取数或 VeighNa 投影。当前回归为 `110 passed`，烟测输出 `OFFLINE_SMOKE_PASS ... final_equity=10198.00`。
+命令会打印 `report` 的本机路径。用浏览器打开 `local/runs/<run_id>/report.html`；同目录保留运行清单、统计和订单、成交、持仓、权益、信号、事件 Parquet。`scripts/smoke.py` 覆盖导入、校验、快照、手算/等权/买入持有、`replay` 和本地对账，并写 `evidence/smoke.json`；它不执行 `doctor`、联网取数或 VeighNa 投影。当前回归为 `116 passed`，烟测输出 `OFFLINE_SMOKE_PASS ... final_equity=10198.00`。
 
 ## 重建独立环境
 

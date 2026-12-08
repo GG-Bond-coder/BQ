@@ -47,6 +47,10 @@ cd "D:\量化开发\personal-quant"
 .\.venv\Scripts\python.exe -m personal_quant sentiment analyze `
   --config configs\sentiment.toml --date 2026-12-07
 
+# 生成清洗与深度分析（会重算当日日报与分析报告）
+.\.venv\Scripts\python.exe -m personal_quant sentiment insights `
+  --config configs\sentiment.toml --date 2026-12-07
+
 # 导入其他论坛导出文件
 .\.venv\Scripts\python.exe -m personal_quant sentiment import `
   --config configs\sentiment.toml --file D:\exports\xueqiu.csv --date 2026-12-07
@@ -62,11 +66,13 @@ cd "D:\量化开发\personal-quant"
 | --- | --- |
 | `local/sentiment/raw/<日期>/` | 原始公开列表 HTML，便于复查 |
 | `local/sentiment/posts/<日期>.parquet` | 规范化帖子与去重后的归档 |
-| `local/sentiment/daily/<日期>.json` | 当日完整聚合结果 |
+| `local/sentiment/daily/<日期>.json` | 当日完整聚合结果（含清洗报告与数据质量） |
 | `local/sentiment/latest.json` | 最新一次结果，GUI 读取此文件 |
 | `local/sentiment/reports/<日期>.html` | HTML 舆情日报 |
+| `local/sentiment/insights/<日期>.json` | 清洗与深度分析 JSON |
+| `local/sentiment/reports/insights-<日期>.html` | 清洗与深度分析 HTML 报告 |
 
-桌面工作台会在行情头部显示所选证券的舆情徽标，底部 **舆情** 页展示摘要和代表性帖子；右上角 **更多 → 打开舆情日报** 可直接打开最新报告。
+桌面工作台会在行情头部显示所选证券的舆情徽标，底部 **舆情** 页展示摘要和代表性帖子；右上角 **更多 → 打开舆情日报** 可直接打开最新报告，舆情页的 **分析报告** 按钮打开清洗与深度分析。分析摘要会显示清洗剔除数和数据质量等级。
 
 ## 打分口径
 
@@ -78,11 +84,25 @@ cd "D:\量化开发\personal-quant"
 - 词典模型对反讽、暗语、跨板块噪音仍会误判，因此舆情只适合作为参考，不应单独触发交易。
 - 单帖标题截断到 500 字、正文截断到 2000 字，避免超长文本拖垮聚合。
 
+## 清洗与深度分析
+
+聚合前先做确定性清洗，结果写入日报的 `cleaning` 字段和独立分析报告：
+
+- **文本归一化**：HTML 实体/标签、全角字符、零宽字符、URL、Emoji 和连续空白统一处理；保留原帖标题用于展示，分析使用归一化文本。
+- **过滤**：日期不符、非配置证券、空标题、低信息帖（纯股票标签、纯数字、重复字符）、广告/荐股/拉群关键词。
+- **去重**：先按证券 + 归一化标题精确去重，再用字符 3-gram Jaccard（默认阈值 0.82）和公告前缀包含规则识别近似重复；同组保留阅读/评论互动量最高的一条。
+- **作者集中度**：按证券统计独立作者数、头部作者占比、HHI、有效作者数（1/HHI），并单独标记名称含“资讯/快讯/公告/新闻/财经/观察”等字样的疑似媒体号。
+- **数据质量 A–D**：综合有效帖子数、有效作者数、来源数、头部作者占比、资讯号占比和清洗剔除比例打分；无当日帖子的证券记为 D，但不拖累有样本证券的整体等级。
+
+独立报告包含清洗漏斗、质量表、作者表、来源分歧、24 小时发帖分布、正负面词与高频片段、异常提示（作者刷屏、复制转发、提及量突增、情绪突变、单源、时间集中）、近 7 次趋势和重复合并明细。HTML 报告自包含，随 `reports/*.html` 一起发布到云端；JSON 位于 `insights/`，同步时一并下载。
+
+分析只描述数据质量与舆情结构，不据此给出买卖建议，也不进入回测撮合。
+
 ## 并发与压力
 
 - 帖子归档使用跨进程文件锁 + 临时文件原子替换；多个抓取/导入进程同时写同一交易日不会丢帖或留下半个 Parquet。
-- JSON、日报 HTML 同样原子写入，GUI 读取时不会看到未完成的文件。
-- 回归包含 12 线程并发写、6 个交易日并发写、120 组随机/截断 HTML 模糊解析、3000 帖压力聚合与报告渲染、8 线程并发回测确定性检查。
+- JSON、日报 HTML、分析 HTML 同样原子写入，GUI 读取时不会看到未完成的文件。
+- 回归包含 12 线程并发写、6 个交易日并发写、120 组随机/截断 HTML 模糊解析、3000 帖压力聚合与清洗/分析报告渲染、4 进程并发分析、8 线程并发回测确定性检查。
 - 命令 `pytest -q` 会运行全部压力与并发用例；当前基线见 README 的回归数量。
 
 ## 云端每天两次
@@ -94,7 +114,7 @@ cd "D:\量化开发\personal-quant"
 仓库已包含 [.github/workflows/sentiment.yml](../.github/workflows/sentiment.yml)：
 
 - 定时：北京时间 12:20 和 21:20（UTC `20 4 * * *`、`20 13 * * *`）。
-- 每次运行抓取、分析、生成 HTML，并把 `latest.json`、日报和运行结果发布到 GitHub Pages。
+- 每次运行抓取、清洗、分析、生成 HTML，并把 `latest.json`、日报、分析报告/JSON 和运行结果发布到 GitHub Pages。
 - 同时保留 30 天的 Actions artifact，包含原始 HTML、Parquet 和每日 JSON。
 - 使用 Actions cache 在两次运行之间保留 `local/sentiment` 归档，近 7 次趋势可以跨天累积。
 - 若抓取结果为空或全部失败，工作流会在发布前失败，不会用空数据覆盖上一份云端日报。
@@ -135,6 +155,9 @@ cd "D:\量化开发\personal-quant"
 - `lookback_days`：列表回溯天数；东方财富默认 1，新浪/淘股吧默认 10，用于补齐低活跃板块。
 - `delay_seconds`、`timeout_seconds`：低频抓取参数。
 - `analysis.min_posts`、`confidence_posts`：置信度阈值。
+- `analysis.min_title_chars`：标题核心字符少于该值视为低信息帖，默认 4。
+- `analysis.near_duplicate_threshold`：近似重复的 3-gram Jaccard 阈值，默认 0.82；调高更保守。
+- `analysis.author_alert_share`：头部作者占比告警线，默认 0.4。
 - `analysis.spam_keywords`：广告过滤词。
 - `cloud.base_url`：云端 Pages/静态站点根地址。
 

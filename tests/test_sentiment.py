@@ -267,6 +267,10 @@ def test_sync_downloads_latest_and_report(tmp_path, monkeypatch):
         "date": "2026-12-09",
         "symbols": {"XSHG.600000": {"score": .2}},
         "report": "local/sentiment/reports/2026-12-09.html",
+        "insights": {
+            "report": "local/sentiment/reports/insights-2026-12-09.html",
+            "json": "local/sentiment/insights/2026-12-09.json",
+        },
     }
 
     def fake_download(url, timeout=25):
@@ -274,12 +278,19 @@ def test_sync_downloads_latest_and_report(tmp_path, monkeypatch):
             return json.dumps(latest).encode("utf-8")
         if url.endswith("/reports/2026-12-09.html"):
             return b"<html>cloud report</html>"
+        if url.endswith("/reports/insights-2026-12-09.html"):
+            return b"<html>cloud insights</html>"
+        if url.endswith("/insights/2026-12-09.json"):
+            return b'{"date": "2026-12-09"}'
         raise AssertionError(url)
 
     monkeypatch.setattr("personal_quant.sentiment.service._download", fake_download)
     result = run_sync(config_path, "", allow_network=True)
     assert result["date"] == "2026-12-09"
     assert (tmp_path / "local/sentiment/reports/2026-12-09.html").read_text(encoding="utf-8") == "<html>cloud report</html>"
+    assert (tmp_path / "local/sentiment/reports/insights-2026-12-09.html").read_text(encoding="utf-8") == "<html>cloud insights</html>"
+    assert (tmp_path / "local/sentiment/insights/2026-12-09.json").exists()
+    assert result["insight_error"] is None
     assert store.read_latest(tmp_path)["date"] == "2026-12-09"
 
     older = dict(latest, date="2026-12-08")

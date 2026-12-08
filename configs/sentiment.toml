@@ -40,6 +40,12 @@ lookback_days = 10
 min_posts = 5
 # 达到该帖子数时置信度标为“高”。
 confidence_posts = 30
+# 清洗：标题核心字符少于该值视为低信息帖。
+min_title_chars = 4
+# 近似重复的 3-gram Jaccard 阈值；越高越保守。
+near_duplicate_threshold = 0.82
+# 头部作者帖子占比达到该值时，在分析报告中提示观点集中。
+author_alert_share = 0.4
 # 广告/荐股/拉群等噪音直接剔除，不参与情绪聚合。
 spam_keywords = [
   "加微信", "加群", "进群", "荐股", "老师带", "免费领取", "QQ群", "公众号",

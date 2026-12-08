@@ -1,6 +1,6 @@
 --- baseline/gui.py
 +++ src/personal_quant/gui.py
-@@ -1,3 +1,1821 @@
+@@ -1,3 +1,1840 @@
 +"""Native Qt research terminal. Computation runs in the isolated backend venv.
 +
 +The surface is deliberately a dark, dense trading-terminal layout: a market
@@ -875,6 +875,11 @@
 +        sentiment_open.setCursor(QtCore.Qt.CursorShape.PointingHandCursor)
 +        sentiment_open.clicked.connect(self.open_sentiment_report)
 +        sentiment_head.addWidget(sentiment_open, 0, Qt.AlignmentFlag.AlignTop)
++        sentiment_insights = QtWidgets.QPushButton('分析报告')
++        sentiment_insights.setObjectName('link')
++        sentiment_insights.setCursor(QtCore.Qt.CursorShape.PointingHandCursor)
++        sentiment_insights.clicked.connect(self.open_sentiment_insights_report)
++        sentiment_head.addWidget(sentiment_insights, 0, Qt.AlignmentFlag.AlignTop)
 +        sentiment_sync = QtWidgets.QPushButton('同步云端')
 +        sentiment_sync.setObjectName('link')
 +        sentiment_sync.setCursor(QtCore.Qt.CursorShape.PointingHandCursor)
@@ -1316,7 +1321,8 @@
 +                f"{date} · 帖子 {entry.get('mentions', 0)} · 作者 {entry.get('unique_authors', 0)} · "
 +                f"热度 {entry.get('heat', 0)} · 置信度 {entry.get('confidence', '低')} · "
 +                f"看多 {entry.get('bullish', 0)} / 看空 {entry.get('bearish', 0)} · "
-+                f"广告过滤 {entry.get('spam_filtered', 0)}"
++                f"清洗剔除 {entry.get('cleaning_removed', 0)} · "
++                f"质量 {(data.get('insights') or {}).get('grade') or '-'}"
 +            )
 +            rows = []
 +            for post in entry.get('top_posts') or []:
@@ -1730,6 +1736,19 @@
 +            self.show_message(
 +                '舆情日报',
 +                '尚未生成舆情日报。先运行 sentiment daily --allow-network，或 sentiment sync 同步云端结果。',
++            )
++
++    def open_sentiment_insights_report(self):
++        relative = ((self.sentiment_data or {}).get('insights') or {}).get('report')
++        path = Path(relative) if relative else self.root / 'local' / 'sentiment' / 'reports' / 'insights-latest.html'
++        if not path.is_absolute():
++            path = self.root / path
++        if path.exists():
++            QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(str(path)))
++        else:
++            self.show_message(
++                '清洗与深度分析',
++                '尚未生成分析报告。先运行 sentiment insights 或 sentiment daily，再刷新工作台。',
 +            )
 +
 +    def show_error(self, message):

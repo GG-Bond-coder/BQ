@@ -7,9 +7,9 @@
     "manifest_path": "\\\\?\\D:\\量化开发\\personal-quant\\local\\catalog\\snapshots\\b044d077d87c5d6fad09edd507e4b46f27ecea0da4a7d1c3ea4cce70fe161611\\manifest.json"
   },
   "hand_calculated": {
-    "run_id": "9c3de9679899b058ae59",
-    "report": "D:\\量化开发\\personal-quant\\local\\runs\\9c3de9679899b058ae59\\report.html",
-    "directory": "D:\\量化开发\\personal-quant\\local\\runs\\9c3de9679899b058ae59",
+    "run_id": "1f9cef4258b0dc408395",
+    "report": "D:\\量化开发\\personal-quant\\local\\runs\\1f9cef4258b0dc408395\\report.html",
+    "directory": "D:\\量化开发\\personal-quant\\local\\runs\\1f9cef4258b0dc408395",
     "summary": {
       "strategy": "hand_calculated",
       "initial_cash": "10000.00",
@@ -84,7 +84,7 @@
       "gross_turnover": 0.30636649338841343,
       "average_exposure": 0.10393810512645694,
       "turnover_convention": "sum absolute fill notional / average daily equity; no annualization",
-      "run_id": "9c3de9679899b058ae59",
+      "run_id": "1f9cef4258b0dc408395",
       "stress_scenarios": {
         "double_cost": {
           "strategy": "hand_calculated",
@@ -136,9 +136,9 @@
     }
   },
   "equal_weight": {
-    "run_id": "ff4a9f87c33df132c457",
-    "report": "D:\\量化开发\\personal-quant\\local\\runs\\ff4a9f87c33df132c457\\report.html",
-    "directory": "D:\\量化开发\\personal-quant\\local\\runs\\ff4a9f87c33df132c457",
+    "run_id": "d8c33d68667776fc0cde",
+    "report": "D:\\量化开发\\personal-quant\\local\\runs\\d8c33d68667776fc0cde\\report.html",
+    "directory": "D:\\量化开发\\personal-quant\\local\\runs\\d8c33d68667776fc0cde",
     "summary": {
       "strategy": "equal_weight",
       "initial_cash": "10000.00",
@@ -220,7 +220,7 @@
       "gross_turnover": 0.9280243826195687,
       "average_exposure": 0.5752184815338885,
       "turnover_convention": "sum absolute fill notional / average daily equity; no annualization",
-      "run_id": "ff4a9f87c33df132c457",
+      "run_id": "d8c33d68667776fc0cde",
       "stress_scenarios": {},
       "analysis": [
         "区间收益 3.95%；基准 4.05%，超额 -0.10%。",

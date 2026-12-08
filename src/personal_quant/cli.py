@@ -52,7 +52,7 @@ def parser():
     q.add_argument("--actual")
     sentiment = groups.add_parser("sentiment", help="公开论坛舆情抓取、分析与日报")
     sentiment_actions = sentiment.add_subparsers(dest="action", required=True)
-    for command in ("fetch", "analyze", "daily", "status", "sync"):
+    for command in ("fetch", "analyze", "daily", "status", "sync", "insights"):
         q = sentiment_actions.add_parser(command)
         q.add_argument("--config", default="configs/sentiment.toml")
         q.add_argument("--date", default=date.today().isoformat())
@@ -97,6 +97,8 @@ def dispatch(args):
             return service.run_import(args.config, args.file, args.date)
         if args.action == "analyze":
             return service.run_analyze(args.config, args.date)
+        if args.action == "insights":
+            return service.run_insights(args.config, args.date)
         if args.action == "daily":
             return service.run_daily(args.config, args.date, allow_network=args.allow_network)
         if args.action == "status":
