@@ -180,10 +180,82 @@ def _quality_overall(quality: dict, by_instrument: dict | None = None) -> dict:
     }
 
 
-def _trend(history: list[dict] | None, daily: dict, instruments: list[str]) -> dict:
+def _archive(days: list[dict]) -> dict:
+    """Aggregate cleaning coverage and quality across every archived date."""
+    rows = []
+    removed_total: Counter[str] = Counter()
+    grades: Counter[str] = Counter()
+    sources: set[str] = set()
+    mentions = 0
+    weighted = 0.0
+    media_posts = 0
+    for day in days:
+        cleaning = day.get("cleaning") or {}
+        quality = day.get("quality") or {}
+        by_instrument = cleaning.get("by_instrument") or {}
+        graded = [
+            (instrument, value) for instrument, value in quality.items()
+            if isinstance(value, dict) and value.get("grade")
+            and (not by_instrument or int((by_instrument.get(instrument) or {}).get("kept") or 0) > 0)
+        ]
+        if graded:
+            grade = min(graded, key=lambda item: float(item[1].get("score") or 0))[1].get("grade")
+        else:
+            grade = "-"
+        overall = day.get("overall") or {}
+        day_mentions = int(overall.get("mentions") or 0)
+        removed = cleaning.get("removed") or {}
+        for key, value in removed.items():
+            removed_total[key] += int(value or 0)
+        grades[grade] += 1
+        day_sources = [str(item) for item in day.get("sources") or []]
+        sources.update(day_sources)
+        day_media = sum(
+            int((value or {}).get("media_posts") or 0)
+            for value in (cleaning.get("authors") or {}).values()
+        )
+        media_posts += day_media
+        score = _round(overall.get("score"))
+        mentions += day_mentions
+        weighted += score * day_mentions
+        rows.append({
+            "date": day.get("date"),
+            "input_posts": int(cleaning.get("input_posts") or 0),
+            "kept_posts": int(cleaning.get("kept_posts") or 0),
+            "removed_total": int(cleaning.get("removed_total") or 0),
+            "low_information": int(removed.get("low_information") or 0),
+            "spam": int(removed.get("spam") or 0),
+            "duplicates": int(removed.get("duplicate_exact") or 0)
+            + int(removed.get("duplicate_near") or 0),
+            "grade": grade,
+            "score": score,
+            "mentions": day_mentions,
+            "heat": int(overall.get("heat") or 0),
+            "sources": len(day_sources),
+        })
+    return {
+        "days": len(rows),
+        "start": rows[0]["date"] if rows else None,
+        "end": rows[-1]["date"] if rows else None,
+        "input_posts": sum(row["input_posts"] for row in rows),
+        "kept_posts": sum(row["kept_posts"] for row in rows),
+        "removed": dict(removed_total),
+        "removed_total": sum(removed_total.values()),
+        "mentions": mentions,
+        "avg_score": _round(weighted / mentions) if mentions else 0.0,
+        "media_posts": media_posts,
+        "sources": sorted(sources),
+        "grades": dict(grades),
+        "rows": rows,
+    }
+
+
+def _trend(history: list[dict] | None, daily: dict, instruments: list[str],
+           limit: int = 7) -> dict:
     days = list(history or [])
     if not days or str(days[-1].get("date")) != str(daily.get("date")):
         days.append(daily)
+    days = days[-limit:]
     overall, symbols = [], {}
     for day in days:
         value = day.get("overall") or {}
@@ -400,12 +472,16 @@ def build_insights(cleaning: dict, daily: dict, config: dict,
         "phrases": _phrases(scored, names, min_phrase),
     }
 
-    trend = _trend(history, daily, instruments)
-    # The anomaly detector needs per-symbol history, not the compressed trend rows.
+    # The anomaly detector and archive summary need full daily history, while
+    # the visible trend stays compact.
     days_source = list(history or [])
     if not days_source or str(days_source[-1].get("date")) != str(daily.get("date")):
         days_source.append(daily)
-    prior_source = [day for day in days_source if str(day.get("date")) < str(daily.get("date"))]
+    archive = _archive(days_source)
+    trend = _trend(days_source, daily, instruments)
+    prior_source = [
+        day for day in days_source if str(day.get("date")) < str(daily.get("date"))
+    ][-3:]
     anomalies = _anomalies(daily, report, scored, instruments, config, prior_source)
 
     added = int(report.get("removed_total") or 0)
@@ -443,6 +519,7 @@ def build_insights(cleaning: dict, daily: dict, config: dict,
         "divergence": divergence,
         "hours": hours,
         "keywords": keywords,
+        "archive": archive,
         "trend": trend,
         "anomalies": anomalies,
         "warnings": daily.get("warnings") or [],
@@ -531,6 +608,53 @@ def _funnel(insight: dict) -> str:
         f'<div class="step"><span class="muted">剔除合计</span><b>{_esc(cleaning.get("removed_total", 0))}</b></div>'
         f'<div class="chips">{chips or "<span class=muted>无剔除</span>"}</div>'
         "</div>"
+    )
+
+
+def _archive_section(insight: dict) -> str:
+    archive = insight.get("archive") or {}
+    rows = archive.get("rows") or []
+    if not rows:
+        return '<p class="muted">暂无归档数据。</p>'
+    labels = {
+        "invalid_date": "日期不符", "outside_universe": "非配置证券",
+        "empty_title": "空标题", "low_information": "低信息",
+        "spam": "广告/荐股", "duplicate_exact": "精确重复",
+        "duplicate_near": "近似重复",
+    }
+    removed_chips = "".join(
+        f'<span class="chip">{_esc(labels.get(key, key))} <b>{int(value or 0)}</b></span>'
+        for key, value in (archive.get("removed") or {}).items() if int(value or 0)
+    ) or '<span class="muted">无剔除</span>'
+    grade_chips = "".join(
+        f'<span class="chip">质量 {_esc(grade)} <b>{count}</b></span>'
+        for grade, count in sorted((archive.get("grades") or {}).items())
+    )
+    table_rows = "".join(
+        "<tr>"
+        f'<td class="nowrap">{_esc(row.get("date"))}</td>'
+        f'<td class="num">{_esc(row.get("input_posts"))} → {_esc(row.get("kept_posts"))}</td>'
+        f'<td class="num">{_esc(row.get("removed_total"))}</td>'
+        f'<td class="num">{_esc(row.get("low_information"))}</td>'
+        f'<td class="num">{_esc(row.get("spam"))}</td>'
+        f'<td class="num">{_esc(row.get("duplicates"))}</td>'
+        f'<td><span class="grade {_grade_class(row.get("grade"))}">{_esc(row.get("grade"))}</span></td>'
+        f'<td class="num {_tone(row.get("score"))}">{_fmt_score(row.get("score"))}</td>'
+        f'<td class="num">{_esc(row.get("mentions"))}</td>'
+        f'<td class="num">{_esc(row.get("sources"))}</td>'
+        "</tr>"
+        for row in rows
+    )
+    return (
+        '<div class="panel">'
+        f'<p class="muted">{_esc(archive.get("start"))} ~ {_esc(archive.get("end"))} · '
+        f'{_esc(archive.get("days"))} 个归档日 · 原始 {_esc(archive.get("input_posts"))} → '
+        f'有效 {_esc(archive.get("kept_posts"))} · 剔除 {_esc(archive.get("removed_total"))} · '
+        f'加权情绪 {_fmt_score(archive.get("avg_score"))} · 资讯号帖 {_esc(archive.get("media_posts"))}</p>'
+        f'<div class="chips">{removed_chips} {grade_chips}</div>'
+        '<div class="scroll"><table><thead><tr><th>日期</th><th>原始 → 有效</th><th>剔除</th>'
+        '<th>低信息</th><th>广告</th><th>重复</th><th>质量</th><th>情绪</th><th>提及</th><th>来源</th>'
+        '</tr></thead><tbody>' + table_rows + "</tbody></table></div></div>"
     )
 
 
@@ -757,6 +881,8 @@ footer{{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);color:
 {warning_html}
 <h2>清洗漏斗</h2>
 {_funnel(insight)}
+<h2>归档清洗汇总</h2>
+{_archive_section(insight)}
 <h2>数据质量</h2>
 {_quality_table(insight)}
 <h2>作者集中度</h2>

@@ -113,9 +113,12 @@ def test_insights_payload_is_finite_and_html_renders():
     assert insight["overview"]["quality"]["by_instrument"]["XSHG.600000"] in {"B", "C", "D"}
     assert insight["keywords"]["positive"] and insight["keywords"]["negative"]
     assert len(insight["trend"]["days"]) == 2
+    assert insight["archive"]["days"] == 2
+    assert insight["archive"]["input_posts"] == 8
+    assert insight["archive"]["kept_posts"] == 8
     assert any(item["code"] == "mention_spike" for item in insight["anomalies"])
     html = render_insights(insight)
-    for section in ("清洗漏斗", "数据质量", "作者集中度", "来源分布与分歧", "异常与风险"):
+    for section in ("清洗漏斗", "归档清洗汇总", "数据质量", "作者集中度", "来源分布与分歧", "异常与风险"):
         assert section in html
     assert "NaN" not in html
 

@@ -67,7 +67,7 @@ def run_import(config_path: Path | str, file_path: Path | str, target_date: str)
     return {"status": "ok", "date": target_date, "imported_posts": len(posts), "stored_by_date": counts}
 
 
-def _daily_history(root: Path, target_date: str, daily: dict, days: int = 7) -> list[dict]:
+def _daily_history(root: Path, target_date: str, daily: dict, days: int = 30) -> list[dict]:
     target = date.fromisoformat(target_date)
     rows = []
     for offset in range(days - 1, -1, -1):
