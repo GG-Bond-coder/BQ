@@ -21,7 +21,7 @@ from personal_quant.config import load_config, resolve_path
 ROOT = Path(__file__).resolve().parents[2]
 TABLES = ("orders", "fills", "positions", "equity", "signals", "events")
 ACTIONS = ("status", "demo", "run", "import", "validate", "load_run", "fetch", "sentiment_sync",
-           "paper_status", "paper_submit", "paper_cancel", "paper_advance")
+           "paper_status", "paper_submit", "paper_cancel", "paper_advance", "paper_report")
 
 
 def _json(path):
@@ -223,6 +223,8 @@ def dispatch(action, request):
             )
         if action == "paper_cancel":
             return paper.paper_cancel(config_path, str(request["order_id"]), snapshot, session)
+        if action == "paper_report":
+            return paper.paper_report(config_path, snapshot, session)
     if action in {"demo", "import", "validate"}:
         from personal_quant.data.store import import_csv, validate_catalog, create_snapshot
         if action == "validate":

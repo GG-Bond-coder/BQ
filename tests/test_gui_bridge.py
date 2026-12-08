@@ -59,6 +59,9 @@ def test_paper_actions_use_demo_snapshot(project):
     assert [event["type"] for event in advanced["events"]] == ["FILL"]
     assert advanced["positions"][0]["quantity"] == 100
     assert advanced["positions"][0]["sellable"] == 0
+    report = dispatch("paper_report", request)
+    assert report["status"] == "ok"
+    assert (Path(project["root"]) / report["latest_report"]).exists()
 
 
 def test_run_overrides_never_mutate_config(project):

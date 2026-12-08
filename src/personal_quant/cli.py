@@ -67,7 +67,7 @@ def parser():
     q.add_argument("--file", required=True)
     paper = groups.add_parser("paper", help="本地模拟盘：下单、撤单、推进交易日")
     paper_actions = paper.add_subparsers(dest="action", required=True)
-    for command in ("status", "advance"):
+    for command in ("status", "advance", "report"):
         q = paper_actions.add_parser(command)
         q.add_argument("--config", default="configs/demo.toml")
         q.add_argument("--snapshot", default="demo")
@@ -112,6 +112,8 @@ def dispatch(args):
             return paper.paper_status(args.config, args.snapshot, args.session)
         if args.action == "advance":
             return paper.paper_advance(args.config, args.snapshot, args.session)
+        if args.action == "report":
+            return paper.paper_report(args.config, args.snapshot, args.session)
         if args.action == "submit":
             return paper.paper_submit(args.config, args.side, args.instrument,
                                       args.quantity, args.limit_price,

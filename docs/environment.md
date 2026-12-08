@@ -112,7 +112,7 @@ cscript.exe //nologo ".\启动量化平台.vbs"
 & D:\veighna_studio\python.exe scripts\launch_gui.py --check --no-dialog
 ```
 
-最近一次结果：`88 passed`；烟测输出 `OFFLINE_SMOKE_PASS rows=10 final_equity=10198.00 reproducible=true reconcile=true`；GUI 自检 `controls=8 tables=6`，启动检查 `ok=true`、Qt 6.8.2.1。`evidence/VERIFICATION.txt` 和 `evidence/gui/VERIFICATION.txt` 记录的是此前一次 87 项回归，属于历史证据；当前数量以本次 `pytest` 输出为准。
+最近一次结果：`123 passed`；烟测输出 `OFFLINE_SMOKE_PASS rows=10 final_equity=10198.00 reproducible=true reconcile=true`；GUI 自检 `controls=8 tables=6`，启动检查 `ok=true`、Qt 6.8.2.1，组件测试 13 项通过。`evidence/VERIFICATION.txt` 和 `evidence/gui/VERIFICATION.txt` 记录的是此前一次 87 项回归，属于历史证据；当前数量以本次 `pytest` 输出为准。
 
 ## 6. 网络与凭据策略
 

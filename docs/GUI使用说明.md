@@ -12,7 +12,7 @@
 
 行情头部下方会显示所选证券的最新舆情徽标；底部 **舆情** 页列出摘要和当日代表性帖子，**同步云端** 从 `configs/sentiment.toml` 的 `cloud.base_url` 拉取最新结果，**打开日报** 打开 HTML 日报。具体命令和云端部署见 [股民舆情指标](sentiment.md)。
 
-回测完成后，**分析** 页显示收益、年化、基准、Alpha/Beta、夏普、索提诺、最大回撤、胜率、费用与样本限制的自动结论；**模拟盘** 页显示本地模拟账本，可选择证券、买入/卖出、数量和限价提交模拟单，点 **下一交易日** 按次日开盘撮合并结算 T+1。模拟盘不连接券商，也不访问网络。预览见 [分析页](../evidence/gui/workbench-analysis.png) 和 [模拟盘页](../evidence/gui/workbench-paper.png)。
+回测完成后，**分析** 页显示收益、年化、基准、Alpha/Beta、夏普、索提诺、最大回撤、胜率、费用与样本限制的自动结论；**模拟盘** 页显示本地模拟账本，可选择证券、买入/卖出、数量和限价提交模拟单，点 **下一交易日** 按次日开盘撮合并结算 T+1。**周/月分析** 生成并打开 `local/paper/<session>/reports/paper-analysis-latest.html`；页头同时显示最近自然周和自然月的收益。模拟盘不连接券商，也不访问网络。预览见 [分析页](../evidence/gui/workbench-analysis.png) 和 [模拟盘页](../evidence/gui/workbench-paper.png)。
 
 ## 第一次操作：载入演示
 

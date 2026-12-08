@@ -1,0 +1,81 @@
+# 实盘口径的本地模拟盘配置模板。
+# 默认使用 5 日演示快照；跑一年时先用 data import-csv 导入年度数据并创建快照，
+# 再在命令里传 --snapshot <你的快照别名>。PaperSession 以快照实际交易日为准。
+mode = "paper"
+market = "CN_EQUITY"
+base_currency = "CNY"
+dataset = "demo"
+bar_interval = "1d"
+initial_cash = "100000"
+signal = "after_data_available"
+execution = "next_session_open_proxy"
+ruleset = "cn_equity_live_proxy_v1"
+fee_schedule = "broker_default_proxy_v1"
+seed = 0
+
+[broker]
+adapter = "local_paper"
+allow_live = false
+account = "SIM_LIVE_PROXY"
+
+[data]
+source = "local_csv"
+catalog = "local/catalog"
+# 年度运行建议提供现金分红事件文件；留空表示不做公司行动调整。
+# corporate_actions = "local/paper/corporate_actions.json"
+license = "user_supplied"
+
+[calendar]
+version = "demo_5_sessions"
+sessions = ["2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08", "2026-01-09"]
+
+[rules]
+lot_size = 100
+tick_size = "0.01"
+settlement_days = 1
+# 平均成交量的 5% 作为单日可成交上限，避免模拟盘过度理想化。
+participation_rate = "0.05"
+slippage_bps = "2"
+volume_lookback = 20
+# 数据源缺涨跌停价时按 preclose 推算；缺 preclose 仍失败关闭。
+price_limit_mode = "infer"
+limit_pct = "0.10"
+
+[paper]
+# 每推进一个交易日自动刷新周/月分析和 HTML。
+auto_report = true
+# 委托按“下一交易日有效”处理，因此收盘后提交的卖单可以占用次日才结算的持仓。
+allow_unsettled_sell = true
+
+[fees]
+fixed = "0"
+commission_rate = "0.00025"
+minimum = "5"
+stamp_tax_rate = "0.0005"
+transfer_rate = "0.00001"
+charge_unit = "order"
+
+[fees.products.etf]
+commission_rate = "0.00025"
+minimum = "5"
+stamp_tax_rate = "0"
+transfer_rate = "0"
+
+[strategy]
+instrument = "XSHG.600000"
+invest_fraction = "0.8"
+rebalance_days = 21
+
+[instruments."XSHG.600000"]
+product = "stock"
+lot_size = 100
+tick_size = "0.01"
+settlement_days = 1
+limit_pct = "0.10"
+
+[instruments."XSHG.510030"]
+product = "etf"
+lot_size = 100
+tick_size = "0.001"
+settlement_days = 1
+limit_pct = "0.10"

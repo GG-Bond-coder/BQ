@@ -911,6 +911,10 @@ class MainWindow(QtWidgets.QMainWindow):
         self.paper_advance.setObjectName('link')
         self.paper_advance.clicked.connect(lambda: self.task('paper_advance'))
         paper_head.addWidget(self.paper_advance, 0, Qt.AlignmentFlag.AlignTop)
+        self.paper_report_button = QtWidgets.QPushButton('周/月分析')
+        self.paper_report_button.setObjectName('link')
+        self.paper_report_button.clicked.connect(lambda: self.task('paper_report'))
+        paper_head.addWidget(self.paper_report_button, 0, Qt.AlignmentFlag.AlignTop)
         paper_layout.addLayout(paper_head)
         ticket = QtWidgets.QHBoxLayout()
         ticket.setSpacing(6)
@@ -1106,6 +1110,7 @@ class MainWindow(QtWidgets.QMainWindow):
                        self.history, self.symbol, self.search, self.watchlist):
             widget.setEnabled(not busy)
         for widget in (getattr(self, 'paper_refresh', None), getattr(self, 'paper_advance', None),
+                       getattr(self, 'paper_report_button', None),
                        getattr(self, 'paper_symbol', None), getattr(self, 'paper_side', None),
                        getattr(self, 'paper_quantity', None), getattr(self, 'paper_price', None),
                        getattr(self, 'paper_submit_button', None), getattr(self, 'paper_cancel_button', None)):
@@ -1203,7 +1208,9 @@ class MainWindow(QtWidgets.QMainWindow):
                 QtCore.QTimer.singleShot(50, lambda: self.task('status'))
             elif action.startswith('paper_'):
                 self.append_log('模拟盘：' + action + ' ' + json.dumps(payload, ensure_ascii=False)[:600])
-                if action in {'paper_submit', 'paper_cancel'}:
+                if action in {'paper_submit', 'paper_cancel', 'paper_report'}:
+                    if action == 'paper_report':
+                        self._open_paper_report(payload.get('latest_report'))
                     self._paper_loaded = True
                     QtCore.QTimer.singleShot(50, lambda: self.task('paper_status'))
                 else:
@@ -1397,11 +1404,20 @@ class MainWindow(QtWidgets.QMainWindow):
         equity = data.get('equity')
         cash = data.get('cash')
         positions = data.get('positions') or []
+        periods = data.get('periods') or {}
+
+        def _period(name):
+            item = periods.get(name) or {}
+            if not item:
+                return '—'
+            return f"{item.get('period', '')} {float(item.get('return') or 0) * 100:+.2f}%"
+
         self.paper_summary.setText(
             f"会话 {data.get('session', 'default')} · {data.get('date', '—')} · "
             f"权益 {float(equity):,.2f} · 现金 {float(cash):,.2f} · "
             f"持仓 {len(positions)} 只 · 委托 {len(data.get('orders') or [])} 笔 · "
             f"费用 {data.get('fees', '—')} · "
+            f"周 {_period('last_week')} · 月 {_period('last_month')} · "
             f"下一交易日 {data.get('next_date') or '已到末尾'}"
         )
         rows = []
@@ -1719,6 +1735,18 @@ class MainWindow(QtWidgets.QMainWindow):
                 QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(str(path)))
             else:
                 self.show_error('报告文件已移动，请重新运行回测。')
+
+    def _open_paper_report(self, relative):
+        if not relative:
+            self.show_message('周/月分析', '尚未生成模拟盘分析报告。')
+            return
+        path = Path(relative)
+        if not path.is_absolute():
+            path = self.root / path
+        if path.exists():
+            QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(str(path)))
+        else:
+            self.show_message('周/月分析', '分析报告文件不存在，请重新生成。')
 
     def open_sentiment_report(self):
         relative = (self.sentiment_data or {}).get('report')

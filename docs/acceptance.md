@@ -6,7 +6,7 @@
 
 | 项目 | 最近结果 | 证据 |
 |---|---|---|
-| 全部测试 | `116 passed` | 本次 `pytest -q`；`evidence/gui/VERIFICATION.txt` 记录 GUI 与回归证据 |
+| 全部测试 | `123 passed` | 本次 `pytest -q`；`evidence/gui/VERIFICATION.txt` 记录 GUI 与回归证据 |
 | 离线烟测 | `OFFLINE_SMOKE_PASS rows=10 final_equity=10198.00 reproducible=true reconcile=true` | `evidence/smoke.json` |
 | 环境盘点 | 研究环境 3.13.8 / 64 位；VeighNa 4.4.0 导入全部 ok | `evidence/environment.json` |
 | BaoStock 一日 ETF | 1419 行；`510030` 2026-02-05 `close=1.0870`、`amount=4990416.0000` | `evidence/network_probe.json` |
@@ -24,6 +24,7 @@
 | `tests/test_integration.py` | 5 | 全链路、默认离线、小样本指标、限价有效性、报告来源标记 |
 | `tests/test_sentiment.py` | 9 | 三源解析、抓取隔离、词典、聚合、并发存储、云端同步 |
 | `tests/test_paper.py` | 4 | 模拟盘买入、T+1、卖出、撤单、非法参数、快照隔离 |
+| `tests/test_paper_year.py` | 7 | 真实费用、不利滑点、涨跌停推断、现金分红、分红崩溃幂等、成交量共享、一年期完整账本与周/月报告 |
 | `tests/test_stress.py` | 8 | 并发写、跨进程分析、模糊 HTML、3000 帖压力、指标边界、长样本完整指标、并发回测 |
 
 ## 2. 任务书第 10.2 节逐项对应

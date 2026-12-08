@@ -359,6 +359,17 @@ class LocalPaperBroker:
                 "fills": [json.loads(row[0]) for row in self.db.execute("SELECT payload FROM fills ORDER BY business_key")],
                 "stopped": self._meta("stop") == "1", "recovery_required": self._meta("recovery_required") == "1"}
 
+    def credit_cash(self, amount, reason="CASH_ADJUSTMENT", payload=None):
+        """Credit an authoritative cash event (e.g. a cash dividend payment)."""
+        amount = money(amount)
+        if amount <= 0:
+            raise ValueError("INVALID_CASH_ADJUSTMENT")
+        with self.db:
+            self._set("cash", money(Decimal(self._meta("cash")) + amount))
+            self._event("CASH_ADJUSTMENT", {"reason": reason, "amount": str(amount),
+                                            **(payload or {})})
+        return self._meta("cash")
+
     def recover(self, authoritative: dict) -> dict:
         """Resolve UNKNOWN only with a complete, matching simulated channel snapshot.
 

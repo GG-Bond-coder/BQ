@@ -7,7 +7,7 @@
     "ROLLBACK": "D:\\量化开发\\personal-quant\\evidence\\gui\\ROLLBACK.sh"
   },
   "baseline_sha256": "fecc87eeafc309edd7a95805a47b40cd7894b9cb18c1ebd277a7c117415d35f7",
-  "modified_sha256": "b2ad879440a94d87c60cd5a9ef3c1c7e6b8a73831946cc1c25111673b2202c11",
+  "modified_sha256": "1a7047eb47beb8e79e45377edfcfe0185da42c7494dbdf96744a574606776b7d",
   "pre_theme_sha256": "47625cd8ecc847a08502d9641706b4bbe8ae611eb3f5ee7b89516fb14e595b4c",
   "records": {
     "BASELINE": {
@@ -34,7 +34,7 @@
     "REGRESSION": {
       "command": "D:\\量化开发\\personal-quant\\.venv\\Scripts\\python.exe -m pytest -q",
       "input": "arguments only; no stdin",
-      "stdout": "........................................................................ [ 62%]\n............................................                             [100%]\n116 passed in 15.09s\n",
+      "stdout": "........................................................................ [ 58%]\n...................................................                      [100%]\n123 passed in 32.53s\n",
       "stderr": "",
       "exit_status": 0
     },
@@ -48,7 +48,7 @@
     "PAPER_STATUS": {
       "command": "D:\\量化开发\\personal-quant\\.venv\\Scripts\\python.exe -m personal_quant paper status --config configs/demo.toml --snapshot demo",
       "input": "arguments only; no stdin",
-      "stdout": "{\n  \"status\": \"ready\",\n  \"session\": \"default\",\n  \"snapshot\": \"b044d077d87c5d6fad09edd507e4b46f27ecea0da4a7d1c3ea4cce70fe161611\",\n  \"date\": \"2026-01-05\",\n  \"next_date\": \"2026-01-06\",\n  \"cash\": \"10000.00\",\n  \"cash_frozen\": \"0.00\",\n  \"cash_available\": \"10000.00\",\n  \"fees\": \"0.00\",\n  \"market_value\": \"0\",\n  \"equity\": \"10000.00\",\n  \"total_return\": 0.0,\n  \"positions\": [],\n  \"orders\": [],\n  \"fills\": [],\n  \"history\": [\n    {\n      \"date\": \"2026-01-05\",\n      \"equity\": \"10000\",\n      \"cash\": \"10000\"\n    }\n  ],\n  \"stopped\": false,\n  \"recovery_required\": false\n}\n",
+      "stdout": "{\n  \"status\": \"ready\",\n  \"session\": \"default\",\n  \"snapshot\": \"b044d077d87c5d6fad09edd507e4b46f27ecea0da4a7d1c3ea4cce70fe161611\",\n  \"date\": \"2026-01-05\",\n  \"next_date\": \"2026-01-06\",\n  \"cash\": \"10000.00\",\n  \"cash_frozen\": \"0.00\",\n  \"cash_available\": \"10000.00\",\n  \"fees\": \"0.00\",\n  \"receivable\": \"0.00\",\n  \"market_value\": \"0.00\",\n  \"equity\": \"10000.00\",\n  \"total_return\": 0.0,\n  \"positions\": [],\n  \"orders\": [],\n  \"fills\": [],\n  \"history\": [\n    {\n      \"date\": \"2026-01-05\",\n      \"equity\": \"10000\",\n      \"cash\": \"10000\"\n    }\n  ],\n  \"analysis\": {},\n  \"periods\": {\n    \"last_week\": {\n      \"period\": \"2026-W02\",\n      \"start\": \"2026-01-05\",\n      \"end\": \"2026-01-05\",\n      \"days\": 1,\n      \"start_equity\": 10000.0,\n      \"end_equity\": 10000.0,\n      \"return\": 0.0,\n      \"benchmark_return\": 0.0,\n      \"excess_return\": 0.0,\n      \"max_drawdown\": 0.0,\n      \"volatility\": 0.0,\n      \"sharpe\": null,\n      \"win_rate\": 0.0,\n      \"profit_factor\": null,\n      \"best_day\": 0.0,\n      \"worst_day\": 0.0,\n      \"fees\": 0.0,\n      \"turnover\": 0.0,\n      \"trades\": 0,\n      \"buys\": 0,\n      \"sells\": 0,\n      \"exposure\": 0.0,\n      \"realized\": {\n        \"count\": 0,\n        \"wins\": 0,\n        \"losses\": 0,\n        \"win_rate\": 0.0,\n        \"pnl\": 0.0,\n        \"profit_factor\": null,\n        \"avg_win\": 0.0,\n        \"avg_loss\": 0.0\n      }\n    },\n    \"last_month\": {\n      \"period\": \"2026-01\",\n      \"start\": \"2026-01-05\",\n      \"end\": \"2026-01-05\",\n      \"days\": 1,\n      \"start_equity\": 10000.0,\n      \"end_equity\": 10000.0,\n      \"return\": 0.0,\n      \"benchmark_return\": 0.0,\n      \"excess_return\": 0.0,\n      \"max_drawdown\": 0.0,\n      \"volatility\": 0.0,\n      \"sharpe\": null,\n      \"win_rate\": 0.0,\n      \"profit_factor\": null,\n      \"best_day\": 0.0,\n      \"worst_day\": 0.0,\n      \"fees\": 0.0,\n      \"turnover\": 0.0,\n      \"trades\": 0,\n      \"buys\": 0,\n      \"sells\": 0,\n      \"exposure\": 0.0,\n      \"realized\": {\n        \"count\": 0,\n        \"wins\": 0,\n        \"losses\": 0,\n        \"win_rate\": 0.0,\n        \"pnl\": 0.0,\n        \"profit_factor\": null,\n        \"avg_win\": 0.0,\n        \"avg_loss\": 0.0\n      }\n    }\n  },\n  \"stopped\": false,\n  \"recovery_required\": false\n}\n",
       "stderr": "",
       "exit_status": 0
     },

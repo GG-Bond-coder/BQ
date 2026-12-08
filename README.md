@@ -32,15 +32,19 @@
 
 ## 本地模拟盘
 
-GUI 底部 **模拟盘** 页或 CLI 使用同一份快照下单，账本持久化到 `local/paper/<session>/ledger.db`，支持幂等提交、冻结资金/持仓、T+1 可卖、次日开盘撮合、上一日成交量容量、涨跌停/停牌/限价检查和逐日估值。
+GUI 底部 **模拟盘** 页或 CLI 使用同一份快照下单，账本持久化到 `local/paper/<session>/ledger.db`，支持幂等提交、冻结资金/持仓、T+1 可卖、次日开盘撮合、上一日成交量容量、涨跌停/停牌/限价检查、对交易者不利的滑点取整、股票/ETF 分产品费用、现金分红和逐日估值。完整权益账本追加写入 `local/paper/<session>/equity.jsonl`，不受状态文件 250 条历史的上限影响；每个交易日自动生成周/月分析 HTML 与 JSON。
 
 ```powershell
-.\.venv\Scripts\python.exe -m personal_quant paper status --config configs\demo.toml --snapshot demo
-.\.venv\Scripts\python.exe -m personal_quant paper submit --side BUY --instrument XSHG.600000 --quantity 100 --limit-price 11
-.\.venv\Scripts\python.exe -m personal_quant paper advance
+# 实盘口径模板：真实佣金/印花税/过户费、涨跌停推断、滑点与参与率
+.\.venv\Scripts\python.exe -m personal_quant paper status --config configs\paper.toml --snapshot <快照别名> --session year1
+.\.venv\Scripts\python.exe -m personal_quant paper submit --config configs\paper.toml --snapshot <快照别名> --session year1 --side BUY --instrument XSHG.600000 --quantity 100 --limit-price 10.50
+.\.venv\Scripts\python.exe -m personal_quant paper advance --config configs\paper.toml --snapshot <快照别名> --session year1
+.\.venv\Scripts\python.exe -m personal_quant paper report --config configs\paper.toml --snapshot <快照别名> --session year1
 ```
 
-模拟盘不连接券商、不访问网络，也不代表实盘可成交。
+周/月分析按自然周、自然月统计收益、基准与超额、最大回撤、年化波动、夏普（无风险利率 0）、日胜率、盈亏比、费用、换手、仓位和 FIFO 已实现盈亏；输出 `local/paper/<session>/reports/paper-analysis-latest.html`、按日期归档的 HTML 和 `analysis.json`。运行一年前先用 `data import-csv`（或 `data fetch-baostock`）导入年度数据并建立快照；默认 `demo` 只有 5 个交易日。涨跌停推断仅在 `rules.price_limit_mode="infer"` 时启用，且缺少 `preclose` 时失败关闭；现金分红通过 `[data] corporate_actions` 显式事件文件驱动，不支持送转/拆股。
+
+模拟盘不连接券商、不访问网络，也不代表实盘可成交。它与真实券商的差别、费用和公司行动口径见 [市场规则与费用](docs/market-rules.md)。
 
 依据上级目录《VeighNa 个人量化平台 Codex 开发任务书》实现的首个可运行增量。新项目与已有 `D:\veighna_studio` 分开；默认 `replay`，不加载真实下单通道。
 
@@ -74,7 +78,7 @@ cd D:\量化开发\personal-quant
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-命令会打印 `report` 的本机路径。用浏览器打开 `local/runs/<run_id>/report.html`；同目录保留运行清单、统计和订单、成交、持仓、权益、信号、事件 Parquet。`scripts/smoke.py` 覆盖导入、校验、快照、手算/等权/买入持有、`replay` 和本地对账，并写 `evidence/smoke.json`；它不执行 `doctor`、联网取数或 VeighNa 投影。当前回归为 `116 passed`，烟测输出 `OFFLINE_SMOKE_PASS ... final_equity=10198.00`。
+命令会打印 `report` 的本机路径。用浏览器打开 `local/runs/<run_id>/report.html`；同目录保留运行清单、统计和订单、成交、持仓、权益、信号、事件 Parquet。`scripts/smoke.py` 覆盖导入、校验、快照、手算/等权/买入持有、`replay` 和本地对账，并写 `evidence/smoke.json`；它不执行 `doctor`、联网取数或 VeighNa 投影。当前回归为 `123 passed`，烟测输出 `OFFLINE_SMOKE_PASS ... final_equity=10198.00`。
 
 ## 重建独立环境
 

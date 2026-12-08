@@ -13,7 +13,7 @@
 | 委托 | DAY 限价意图 | 每个意图在下一个可用开盘尝试一次；剩余到期 |
 | 成交模型 | 次日开盘代理 | 没有盘口排队推断；跳空、滑点和限制价显式计入或拒绝 |
 | 交收 | T+1（股票强制） | ETF 可通过 `settlement_days=0` 配置；没有日内行情，不等于完成日内回转回测 |
-| 停牌/限制价 | 显式字段驱动 | 缺失限制价失败关闭；不根据 `preclose` 自行推算涨跌停 |
+| 停牌/限制价 | 显式字段驱动 | 缺失限制价默认失败关闭；`rules.price_limit_mode="infer"` 时按 `preclose`、`limit_pct`（ST 股票 5%）推算，缺 `preclose` 仍失败关闭 |
 | 费用 | 配置化 | 佣金、最低佣金、固定费、过户费、卖出印花税；按单/按成交计费 |
 | 公司行动 | 仅现金分红 | 送股、拆股、配股、ETF 分红/拆分明确报错 |
 
@@ -97,7 +97,7 @@ settlement_days = 1
 1. 证券当日配置有效；未配置或未上市/已退市 → `REJECTED`。
 2. 当日 Bar 存在；缺失 → `EXPIRED: MISSING_BAR`。
 3. `tradestatus == "1"`；停牌 → `EXPIRED: SUSPENDED`。
-4. `upper_limit` / `lower_limit` 都存在；缺失 → `EXPIRED: MISSING_PRICE_LIMITS`。
+4. `upper_limit` / `lower_limit` 都存在；缺失 → `EXPIRED: MISSING_PRICE_LIMITS`。仅当 `rules.price_limit_mode="infer"` 且 Bar 提供 `preclose` 时，才按 `limit_pct` 推算（ST 股票 5%）；推算失败仍失败关闭。
 5. 买入开盘价不低于涨停价 → `EXPIRED: UPPER_LIMIT_NO_LIQUIDITY`；卖出开盘价不高于跌停价 → `EXPIRED: LOWER_LIMIT_NO_LIQUIDITY`。
 6. 委托限价本身超出当日涨跌停 → `REJECTED: LIMIT_PRICE_OUT_OF_RANGE`。
 7. 计算含滑点的执行价；执行价越过委托限价 → `EXPIRED: LIMIT_NOT_MARKETABLE`；执行价越过涨跌停 → `EXPIRED: EXECUTION_OUTSIDE_PRICE_LIMIT`。
@@ -210,6 +210,10 @@ stamp_tax_rate = "0.0005"
 | 现金冻结与不足 | `test_cash_reservation_and_insufficient_funds` |
 | 公司行动显式失败 | `test_unsupported_corporate_action_is_explicit` |
 | 缺限制价失败关闭 | `test_missing_price_limits_fail_closed` |
+| 模拟盘真实费用与不利滑点 | `test_paper_year.py::test_real_fees_and_adverse_slippage`、`test_etf_fee_override_has_no_stamp_tax` |
+| 涨跌停推断/涨停无流动性 | `test_paper_year.py::test_price_limit_inference_and_no_liquidity` |
+| 模拟盘现金分红生命周期 | `test_paper_year.py::test_cash_dividend_record_ex_pay_lifecycle` |
+| 一年期完整账本与周/月报告 | `test_paper_year.py::test_one_year_run_full_ledger_and_weekly_monthly_report` |
 
 ## 11. 尚未完成
 
@@ -219,3 +223,16 @@ stamp_tax_rate = "0.0005"
 - 真实券商费用合同、最低佣金、规费和印花税历史版本。
 - 盘口/排队、部分成交连续撮合、日内回转、分钟与逐笔。
 - 与 VeighNa CTA/PortfolioStrategy 的同口径对照。
+
+## 12. 本地模拟盘（paper）口径
+
+`configs/paper.toml` 是实盘口径模板；`PaperSession` 复用同一套 `InstrumentRules` 与 `FeeSchedule`，并额外提供：
+
+- **成交**：委托在下一交易日开盘按 `open × (1 ± slippage_bps)` 撮合，成交价按对交易者不利方向取整（买入向上、卖出向下），且截断在当日涨跌停内；越过委托限价则不成交并到期。
+- **有效期**：委托只尝试一个开盘；剩余数量当日到期，`reserved_cash/reserved_quantity` 释放。
+- **费用**：股票佣金最低 5 元、卖出印花税 0.05%、过户费 0.001%；ETF 通过 `[fees.products.etf]` 覆盖为零印花税/过户费。`charge_unit="order"` 时按委托累计成交额计算最低佣金增量。
+- **T+1**：买入当日 `sellable=0`；进入下一交易日开盘统一释放。`paper.allow_unsettled_sell=true` 允许收盘后用次日才结算的持仓提交卖单（撮合发生在结算之后）。
+- **权益账本**：每日追加 `local/paper/<session>/equity.jsonl`，包含权益、现金、市值、应收、持仓数、累计费用；分析使用完整账本，不受 `state.json` 250 条历史上限影响。
+- **现金分红**：登记日收盘登记数量，除权日增加 `receivable`，付款日经 `credit_cash` 入现金；权益在三个阶段保持不变。事件文件通过 `[data] corporate_actions` 显式提供，仅 `cash_dividend`，不支持送转/拆股。
+- **周/月分析**：按自然周/自然月输出收益、基准与超额、最大回撤、年化波动、夏普（rf=0）、日胜率、盈亏比、费用、换手、仓位、FIFO 已实现盈亏，并生成 `reports/paper-analysis-latest.html`、按日期归档 HTML 和 `analysis.json`；`paper.auto_report=true` 时每个交易日自动刷新。
+- **边界**：日线快照没有盘口排队、分钟/逐笔、日内回转和交易所临时规则；模拟盘结果不能当作实盘成交或实盘收益。
